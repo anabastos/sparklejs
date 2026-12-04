@@ -305,6 +305,25 @@ npm i sparklejs
               <button data-preset="fogo">fogo</button>
             </div>
           </div>
+          <div class="row">
+            <label>extras <b>novidade!</b></label>
+            <div class="presets">
+              <button id="t-cursor" aria-pressed="false">cursor próprio</button>
+              <button id="t-scroll" aria-pressed="false">scrollbar fofa</button>
+              <button id="t-ambient" aria-pressed="false">faíscas flutuando</button>
+              <button id="t-playlist" aria-pressed="false">playlist ♫</button>
+            </div>
+          </div>
+          <div class="row">
+            <label>cursor</label>
+            <div class="presets" id="cursors">
+              <button data-cursor="star" aria-pressed="true">✦ estrela</button>
+              <button data-cursor="heart">♥ coração</button>
+              <button data-cursor="snow">❄ neve</button>
+              <button data-cursor="dot">● bolinha</button>
+              <button data-cursor="cross">✚ cruz</button>
+            </div>
+          </div>
         </div>
 
         <div class="stage" id="stage">
@@ -313,6 +332,59 @@ npm i sparklejs
           <button id="burst">me aperta ♥</button>
         </div>
       </div>
+    </div>
+
+    <div class="panel dotted">
+      <h2>cursores fofos ✦</h2>
+      <p>Dá pra trocar o ponteiro por uma forma e escolher a cor. Aperta pra experimentar aqui mesmo:</p>
+      <div class="presets" id="cursor-demo">
+        <button data-cursor="star">✦ estrela</button>
+        <button data-cursor="heart">♥ coração</button>
+        <button data-cursor="snow">❄ neve</button>
+        <button data-cursor="dot">● bolinha</button>
+        <button data-cursor="cross">✚ cruz</button>
+      </div>
+      <pre><code>createSparkleCursor({
+  cursor: { shape: 'heart', size: 9, color: '#ff5c8a', glow: true },
+})</code></pre>
+      <p>Formas: <code>star</code>, <code>heart</code>, <code>snow</code>, <code>dot</code>, <code>cross</code>.</p>
+    </div>
+
+    <div class="panel">
+      <h2>burst em qualquer botão ✨</h2>
+      <p>
+        O <code>burstOn()</code> faz <b>qualquer elemento</b> soltar faísca no clique — separado do cursor:
+      </p>
+      <pre><code>const sparkles = createSparkleCursor()
+
+<span class="c">// um botão</span>
+sparkles.burstOn(document.querySelector('#salvar'), { count: 20 })
+
+<span class="c">// todos de uma vez (devolve o "desliga")</span>
+const off = sparkles.burstOn('button, a', { count: 12 })</code></pre>
+      <p>Nesta página todo botão e link solta faísca. Testa aí 👇</p>
+      <div class="presets">
+        <button id="burst-demo">clica em mim ✨</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>animações fofas 🎀</h2>
+      <p>Faíscas flutuando sozinhas no fundo — os "objetos se movendo" do roadmap de 2005:</p>
+      <div class="presets" id="ambient-demo">
+        <button data-ambient="hearts">♥ corações caindo</button>
+        <button data-ambient="snow">❄ neve</button>
+        <button data-ambient="stars">✦ estrelas subindo</button>
+        <button data-ambient="confetti">🎉 confete</button>
+        <button data-ambient="off">desligar</button>
+      </div>
+      <pre><code>createSparkleAmbient({
+  shapes: ['heart'],
+  colors: ['#ff5c8a', '#ff8fb0'],
+  count: 30,
+  speed: [6, 20],
+  opacity: 0.65,
+})</code></pre>
     </div>
 
     <div class="panel">
@@ -366,6 +438,8 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
           <tr><td><code>burstCount</code></td><td><code>14</code></td><td>faíscas por clique</td></tr>
           <tr><td><code>zIndex</code></td><td><code>2147483000</code></td><td>empilhamento do canvas</td></tr>
           <tr><td><code>respectReducedMotion</code></td><td><code>true</code></td><td>com reduce, só clique solta faísca</td></tr>
+          <tr><td><code>cursor</code></td><td><code>false</code></td><td>troca o cursor por uma estrela (<code>{ size, color, glow }</code>)</td></tr>
+          <tr><td><code>scrollbar</code></td><td><code>false</code></td><td>pinta a barra de rolagem (<code>{ thumb, thumbHover, track, width }</code>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -391,7 +465,9 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
         <li>o loop dorme quando não há partícula e pausa com a aba escondida;</li>
         <li>com <code>prefers-reduced-motion</code>, nada segue o mouse — só o clique solta faísca;</li>
         <li>sem canvas (SSR, jsdom) vira controller inerte em vez de quebrar o import;</li>
-        <li>teto de 400 partículas pra ninguém travar a página.</li>
+        <li>teto de 400 partículas pra ninguém travar a página;</li>
+        <li><code>cursor</code> esconde o ponteiro do sistema e desenha a estrela no mesmo canvas (volta ao normal no <code>destroy()</code>);</li>
+        <li><code>scrollbar</code> injeta um <code>&lt;style&gt;</code> e remove no <code>destroy()</code> — nada de CSS vazando.</li>
       </ul>
     </div>
 
@@ -406,14 +482,15 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
   </div>
 
   <script type="module">
-    import { createSparkleCursor } from './vendor/sparklejs.js';
+    import {
+      createSparkleCursor,
+      createSparkleAmbient,
+      createHitCounter,
+      createSpotifyPlaylist,
+    } from './vendor/sparklejs.js';
 
-    (() => {
-      const el = document.getElementById('hits');
-      const n = Number(localStorage.getItem('sparkle-hits') || 1336) + 1;
-      localStorage.setItem('sparkle-hits', String(n));
-      el.textContent = String(n).padStart(6, '0');
-    })();
+    // contador de visitas de verdade (localStorage) — use o storage plugável pra API
+    const hits = createHitCounter({ el: document.getElementById('hits'), key: 'sparkle-hits' });
 
     const PALETTE = ['#ff5c8a', '#95ff77', '#6b3fa0', '#ffe96b', '#ffffff', '#2a4b9b', '#5ce1ff'];
     const state = { colors: ['#ff5c8a', '#95ff77', '#6b3fa0'], shapes: ['star', 'dot', 'cross'], density: 1, size: 3.5, lifetime: 800, gravity: 90 };
@@ -481,7 +558,111 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
       });
     });
 
-    $('burst').addEventListener('click', (e) => sparkles.burst(e.clientX, e.clientY, 40));
+    $('burst').addEventListener('click', (e) => sparkles.burst(e.clientX, e.clientY, 90));
+
+    let cursorShape = 'star';
+    let ambient = null;
+    let playlist = null;
+
+    function cursorConfig() {
+      return { shape: cursorShape, size: 9, color: state.colors[0], glow: true };
+    }
+
+    $('t-cursor').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      sparkles.update({ cursor: on ? cursorConfig() : false });
+    });
+
+    document.querySelectorAll('[data-cursor]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cursorShape = btn.dataset.cursor;
+        document.querySelectorAll('[data-cursor]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.cursor === cursorShape));
+        });
+        if ($('t-cursor').getAttribute('aria-pressed') === 'true') {
+          sparkles.update({ cursor: cursorConfig() });
+        }
+      });
+    });
+
+    $('t-ambient').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      if (on) {
+        ambient = createSparkleAmbient({
+          count: 34,
+          colors: state.colors,
+          shapes: state.shapes,
+          speed: [6, 22],
+          size: [2, 6],
+          opacity: 0.6,
+        });
+      } else if (ambient) {
+        ambient.destroy();
+        ambient = null;
+      }
+    });
+
+    $('t-playlist').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      if (on) {
+        playlist = createSpotifyPlaylist({
+          url: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
+          position: 'bottom-left',
+          width: 300,
+          height: 152,
+          title: 'sparkle radio',
+        });
+      } else if (playlist) {
+        playlist.destroy();
+        playlist = null;
+      }
+    });
+
+    $('t-scroll').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      sparkles.update({
+        scrollbar: on ? { thumb: state.colors[0], thumbHover: state.colors[1] || state.colors[0], width: 12 } : false,
+      });
+      document.body.style.minHeight = on ? '180vh' : '';
+    });
+
+    /* demo de cursores: liga o cursor próprio com a forma clicada */
+    document.querySelectorAll('#cursor-demo [data-cursor]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        cursorShape = btn.dataset.cursor;
+        $('t-cursor').setAttribute('aria-pressed', 'true');
+        sparkles.update({ cursor: cursorConfig() });
+        document.querySelectorAll('[data-cursor]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.cursor === cursorShape));
+        });
+      });
+    });
+
+    /* animações fofas */
+    const AMBIENT_PRESETS = {
+      hearts: { shapes: ['heart'], colors: ['#ff5c8a', '#ff8fb0', '#ffd1e0'], speed: [-26, -8], size: [3, 7], count: 26, opacity: 0.75 },
+      snow: { shapes: ['snow'], colors: ['#ffffff', '#d8ecff', '#a8cfff'], speed: [-22, -6], size: [2, 5], count: 40, opacity: 0.8 },
+      stars: { shapes: ['star'], colors: ['#ffe96b', '#95ff77', '#ffd1e0'], speed: [8, 26], size: [2, 6], count: 30, opacity: 0.7 },
+      confetti: { shapes: ['dot', 'cross', 'star'], colors: ['#ff5c8a', '#95ff77', '#5ce1ff', '#ffe96b'], speed: [10, 40], size: [2, 6], count: 44, opacity: 0.8 },
+    };
+
+    document.querySelectorAll('#ambient-demo [data-ambient]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (ambient) { ambient.destroy(); ambient = null; }
+        $('t-ambient').setAttribute('aria-pressed', 'false');
+        const preset = AMBIENT_PRESETS[btn.dataset.ambient];
+        if (!preset) return;
+        ambient = createSparkleAmbient(preset);
+        $('t-ambient').setAttribute('aria-pressed', 'true');
+      });
+    });
+
+    /* todo botão e link da doc solta faísca (e não duplica com o burst global) */
+    sparkles.burstOn('button, a', { count: 14 });
 
     const PRESETS = {
       geocities: { colors: ['#ff5c8a', '#ffe96b', '#ffffff'], shapes: ['star'], density: 1.6, gravity: 60, size: [2, 5] },

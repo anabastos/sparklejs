@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="logo.gif" alt="sparkle.js" width="160" />
+  <img src="logo.gif" alt="sparkle.js" width="300" />
 </p>
-
-<h1 align="center">sparkle.js</h1>
 
 <p align="center">
   <b>O rastro de faíscas dos sites de 1999 — feito direito, em canvas.</b><br />

@@ -1,31 +1,72 @@
 {
   "name": "sparklejs",
-  "version": "0.0.1",
-  "description": "Lib to provide 90s-like effects to your browser",
-  "main": "sparkle.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "version": "1.0.0",
+  "description": "90s/geocities sparkling cursor for the modern web — vanilla and React, zero dependencies",
+  "type": "module",
+  "license": "WTFPL",
+  "author": "Ana Luiza Portello Bastos <anabastos>",
+  "homepage": "https://anabastos.github.io/sparklejs/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/anabastos/sparklejs.git"
   },
-  "keywords": [
-    "[\"retro\"",
-    "\"90s\"",
-    "\"geocities\"",
-    "\"mouse\"",
-    "\"cursor\"",
-    "\"animations\"",
-    "\"hit",
-    "counter\"",
-    "\"play",
-    "music\"]"
-  ],
-  "author": "Ana Luiza Portello Bastos",
-  "license": "WTFPL",
   "bugs": {
     "url": "https://github.com/anabastos/sparklejs/issues"
   },
-  "homepage": "https://github.com/anabastos/sparklejs#readme"
+  "keywords": [
+    "sparkles",
+    "cursor",
+    "retro",
+    "90s",
+    "geocities",
+    "canvas",
+    "react",
+    "effects"
+  ],
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "docs": "python3 -m http.server 8899",
+    "prepublishOnly": "npm run test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
 }

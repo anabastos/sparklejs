@@ -71,6 +71,8 @@ Devolve um controller com `burst(x?, y?, count?)`, `update(opções)`, `start()`
 | `burstCount` | `14` | faíscas por clique |
 | `zIndex` | `2147483000` | empilhamento do canvas |
 | `respectReducedMotion` | `true` | respeita o *reduce motion* do sistema |
+| `cursor` | `false` | troca o cursor do sistema por uma estrela: `true` ou `{ size, color, glow }` |
+| `scrollbar` | `false` | pinta a barra de rolagem: `true` ou `{ thumb, thumbHover, track, width }` |
 | `onSpawn` | — | callback por partícula (debug) |
 
 ### React
@@ -88,6 +90,20 @@ const sparkles = useSparkleCursor({ burstOnClick: false });
 
 `SparkleCursor` é um componente que **não renderiza nada** (`return null`) — pode ficar em qualquer
 lugar da árvore.
+
+## Extras de 1999 (mas sem jQuery)
+
+```ts
+createSparkleCursor({
+  cursor: { size: 8, glow: true },        // cursor vira estrela (nativo some)
+  scrollbar: { width: 12, track: '#1a1017' }, // barra de rolagem combinando
+});
+```
+
+- **cursor**: esconde o ponteiro do sistema via classe (`.sparklejs-cursor`) e desenha a estrela no mesmo
+  canvas; `destroy()` devolve o cursor normal;
+- **scrollbar**: injeta um `<style>` com `::-webkit-scrollbar` + `scrollbar-color` pro Firefox, usando as
+  cores da paleta; sai junto no `destroy()` — nenhum CSS fica vazando.
 
 ## Presets que a doc mostra
 
@@ -115,10 +131,10 @@ Lembre de regerar depois de mexer no código.
 
 - [x] Sparkling cursor
 - [x] Burst on click
-- [ ] Custom cursor
+- [x] Custom cursor (`cursor: true`)
 - [ ] Hit counter (precisa de backend — a ideia é uma interface `storage` plugável)
 - [ ] Playlist do Spotify
-- [ ] Scrollbar customizada
+- [x] Scrollbar customizada (`scrollbar: true`)
 - [ ] Objetos se movendo / animações
 
 ## Licença

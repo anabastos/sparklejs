@@ -305,6 +305,13 @@ npm i sparklejs
               <button data-preset="fogo">fogo</button>
             </div>
           </div>
+          <div class="row">
+            <label>extras <b>novidade!</b></label>
+            <div class="presets">
+              <button id="t-cursor" aria-pressed="false">cursor de estrela</button>
+              <button id="t-scroll" aria-pressed="false">scrollbar fofa</button>
+            </div>
+          </div>
         </div>
 
         <div class="stage" id="stage">
@@ -366,6 +373,8 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
           <tr><td><code>burstCount</code></td><td><code>14</code></td><td>faíscas por clique</td></tr>
           <tr><td><code>zIndex</code></td><td><code>2147483000</code></td><td>empilhamento do canvas</td></tr>
           <tr><td><code>respectReducedMotion</code></td><td><code>true</code></td><td>com reduce, só clique solta faísca</td></tr>
+          <tr><td><code>cursor</code></td><td><code>false</code></td><td>troca o cursor por uma estrela (<code>{ size, color, glow }</code>)</td></tr>
+          <tr><td><code>scrollbar</code></td><td><code>false</code></td><td>pinta a barra de rolagem (<code>{ thumb, thumbHover, track, width }</code>)</td></tr>
         </tbody>
       </table>
     </div>
@@ -391,7 +400,9 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
         <li>o loop dorme quando não há partícula e pausa com a aba escondida;</li>
         <li>com <code>prefers-reduced-motion</code>, nada segue o mouse — só o clique solta faísca;</li>
         <li>sem canvas (SSR, jsdom) vira controller inerte em vez de quebrar o import;</li>
-        <li>teto de 400 partículas pra ninguém travar a página.</li>
+        <li>teto de 400 partículas pra ninguém travar a página;</li>
+        <li><code>cursor</code> esconde o ponteiro do sistema e desenha a estrela no mesmo canvas (volta ao normal no <code>destroy()</code>);</li>
+        <li><code>scrollbar</code> injeta um <code>&lt;style&gt;</code> e remove no <code>destroy()</code> — nada de CSS vazando.</li>
       </ul>
     </div>
 
@@ -481,7 +492,22 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
       });
     });
 
-    $('burst').addEventListener('click', (e) => sparkles.burst(e.clientX, e.clientY, 40));
+    $('burst').addEventListener('click', (e) => sparkles.burst(e.clientX, e.clientY, 90));
+
+    $('t-cursor').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      sparkles.update({ cursor: on ? { size: 8, color: state.colors[0] } : false });
+    });
+
+    $('t-scroll').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      sparkles.update({
+        scrollbar: on ? { thumb: state.colors[0], thumbHover: state.colors[1] || state.colors[0], width: 12 } : false,
+      });
+      document.body.style.minHeight = on ? '180vh' : '';
+    });
 
     const PRESETS = {
       geocities: { colors: ['#ff5c8a', '#ffe96b', '#ffffff'], shapes: ['star'], density: 1.6, gravity: 60, size: [2, 5] },

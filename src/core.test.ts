@@ -79,3 +79,39 @@ describe('createSparkleCursor', () => {
     sparkles.destroy();
   });
 });
+
+describe('cursor e scrollbar', () => {
+  it('esconde o cursor do sistema e limpa no destroy', () => {
+    const sparkles = createSparkleCursor({ cursor: { size: 9, color: '#ff5c8a' } });
+    expect(document.documentElement.classList.contains('sparklejs-cursor')).toBe(true);
+    expect(document.head.querySelector('style[data-sparklejs="cursor"]')).toBeTruthy();
+    sparkles.destroy();
+    expect(document.documentElement.classList.contains('sparklejs-cursor')).toBe(false);
+    expect(document.head.querySelector('style[data-sparklejs="cursor"]')).toBeNull();
+  });
+
+  it('injeta css da scrollbar com as cores da paleta e remove no destroy', () => {
+    const sparkles = createSparkleCursor({
+      colors: ['#95ff77', '#ff5c8a'],
+      scrollbar: { width: 14 },
+    });
+    const style = document.head.querySelector<HTMLStyleElement>('style[data-sparklejs="scrollbar"]');
+    expect(style).toBeTruthy();
+    expect(style?.textContent).toContain('#95ff77');
+    expect(style?.textContent).toContain('14px');
+    sparkles.destroy();
+    expect(document.head.querySelector('style[data-sparklejs="scrollbar"]')).toBeNull();
+  });
+
+  it('update liga e desliga as decorações em tempo real', () => {
+    const sparkles = createSparkleCursor();
+    expect(document.head.querySelector('style[data-sparklejs="scrollbar"]')).toBeNull();
+    sparkles.update({ scrollbar: true, cursor: true });
+    expect(document.head.querySelector('style[data-sparklejs="scrollbar"]')).toBeTruthy();
+    expect(document.documentElement.classList.contains('sparklejs-cursor')).toBe(true);
+    sparkles.update({ scrollbar: false, cursor: false });
+    expect(document.head.querySelector('style[data-sparklejs="scrollbar"]')).toBeNull();
+    expect(document.documentElement.classList.contains('sparklejs-cursor')).toBe(false);
+    sparkles.destroy();
+  });
+});

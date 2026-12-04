@@ -1,5 +1,11 @@
 import { resolveOptions, randomBetween, pick, clamp, type ResolvedOptions } from './options.js';
-import type { Sparkle, SparkleController, SparkleOptions } from './types.js';
+import type {
+  CursorStyleOptions,
+  ScrollbarStyleOptions,
+  Sparkle,
+  SparkleController,
+  SparkleOptions,
+} from './types.js';
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -54,6 +60,89 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
   let running = false;
   let reduced = opts.respectReducedMotion && prefersReducedMotion();
 
+  // ---- cursor próprio e scrollbar: CSS injetado, removido no destroy ----
+  let cursorStyle: HTMLStyleElement | null = null;
+  let scrollbarStyle: HTMLStyleElement | null = null;
+
+  function cursorConfig(): Required<CursorStyleOptions> | null {
+    if (!opts.cursor) return null;
+    const cfg = opts.cursor === true ? {} : opts.cursor;
+    return {
+      size: cfg.size ?? 7,
+      color: cfg.color ?? opts.colors[0] ?? '#95ff77',
+      glow: cfg.glow ?? true,
+    };
+  }
+
+  function syncCursor() {
+    const cfg = cursorConfig();
+    if (!cfg) {
+      doc.documentElement.classList.remove('sparklejs-cursor');
+      cursorStyle?.remove();
+      cursorStyle = null;
+      return;
+    }
+    if (!cursorStyle) {
+      cursorStyle = doc.createElement('style');
+      cursorStyle.dataset.sparklejs = 'cursor';
+      cursorStyle.textContent =
+        '.sparklejs-cursor, .sparklejs-cursor * { cursor: none !important; }';
+      doc.head.appendChild(cursorStyle);
+    }
+    doc.documentElement.classList.add('sparklejs-cursor');
+  }
+
+  function syncScrollbar() {
+    if (!opts.scrollbar) {
+      scrollbarStyle?.remove();
+      scrollbarStyle = null;
+      return;
+    }
+    const cfg: ScrollbarStyleOptions = opts.scrollbar === true ? {} : opts.scrollbar;
+    const thumb = cfg.thumb ?? opts.colors[0] ?? '#95ff77';
+    const hover = cfg.thumbHover ?? opts.colors[1] ?? thumb;
+    const track = cfg.track ?? 'transparent';
+    const width = Math.max(4, cfg.width ?? 10);
+    if (!scrollbarStyle) {
+      scrollbarStyle = doc.createElement('style');
+      scrollbarStyle.dataset.sparklejs = 'scrollbar';
+      doc.head.appendChild(scrollbarStyle);
+    }
+    scrollbarStyle.textContent = `
+      html { scrollbar-color: ${thumb} ${track}; scrollbar-width: thin; }
+      html::-webkit-scrollbar { width: ${width}px; height: ${width}px; }
+      html::-webkit-scrollbar-track { background: ${track}; }
+      html::-webkit-scrollbar-thumb { background: ${thumb}; border-radius: 999px; border: 2px solid ${track === 'transparent' ? 'transparent' : track}; }
+      html::-webkit-scrollbar-thumb:hover { background: ${hover}; }
+      html::-webkit-scrollbar-corner { background: transparent; }
+    `;
+  }
+
+  let cursorSpin = 0;
+
+  function drawCursor(px: number, py: number) {
+    const cfg = cursorConfig();
+    if (!cfg || !ctx) return;
+    const s = cfg.size;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(cursorSpin);
+    ctx.fillStyle = cfg.color;
+    if (cfg.glow) {
+      ctx.shadowColor = cfg.color;
+      ctx.shadowBlur = s * 2.4;
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 1.6);
+    ctx.quadraticCurveTo(s * 0.24, -s * 0.24, s * 1.6, 0);
+    ctx.quadraticCurveTo(s * 0.24, s * 0.24, 0, s * 1.6);
+    ctx.quadraticCurveTo(-s * 0.24, s * 0.24, -s * 1.6, 0);
+    ctx.quadraticCurveTo(-s * 0.24, -s * 0.24, 0, -s * 1.6);
+    ctx.fill();
+    ctx.restore();
+    cursorSpin += 0.03;
+  }
+
   function sizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     canvas.width = Math.floor(window.innerWidth * dpr);
@@ -61,8 +150,8 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function spawn(x: number, y: number, scale = 1) {
-    const life = randomBetween(opts.lifetime);
+  function spawn(x: number, y: number, scale = 1, boost = 1) {
+    const life = randomBetween(opts.lifetime) * boost;
     const angle = Math.random() * Math.PI * 2;
     const speed = randomBetween(opts.speed) * scale;
     const particle: Sparkle = {
@@ -72,7 +161,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
       vy: Math.sin(angle) * speed - speed * 0.35,
       life,
       maxLife: life,
-      size: randomBetween(opts.size) * scale,
+      size: randomBetween(opts.size) * scale * boost,
       rotation: Math.random() * Math.PI,
       spin: (Math.random() - 0.5) * 6,
       color: pick(opts.colors),
@@ -87,11 +176,13 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
   function burst(x?: number, y?: number, count = opts.burstCount) {
     const px = x ?? pointer.x;
     const py = y ?? pointer.y;
-    for (let i = 0; i < count; i += 1) spawn(px, py, 1.35);
+    // explosão tem que ser visível: partícula maior, mais rápida e vivendo mais
+    for (let i = 0; i < count; i += 1) spawn(px, py, 1.5, 1.8);
   }
 
   function onPointerMove(event: PointerEvent) {
     pointer = { x: event.clientX, y: event.clientY, has: true };
+    if (opts.cursor) ensureLoop();
     if (reduced) return;
     spawnAccumulator += opts.density;
     while (spawnAccumulator >= 1) {
@@ -164,7 +255,9 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     }
     particles = survivors;
 
-    if (particles.length === 0) {
+    if (pointer.has) drawCursor(pointer.x, pointer.y);
+
+    if (particles.length === 0 && !opts.cursor) {
       stop();
       return;
     }
@@ -194,7 +287,9 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     target.addEventListener('pointerdown', onPointerDown as EventListener, { passive: true });
     window.addEventListener('resize', sizeCanvas);
     doc.addEventListener('visibilitychange', onVisibility);
-    if (particles.length > 0) raf = window.requestAnimationFrame(frame);
+    syncCursor();
+    syncScrollbar();
+    if (particles.length > 0 || opts.cursor) raf = window.requestAnimationFrame(frame);
   }
 
   function stop() {
@@ -206,6 +301,11 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     target.removeEventListener('pointerdown', onPointerDown as EventListener);
     window.removeEventListener('resize', sizeCanvas);
     doc.removeEventListener('visibilitychange', onVisibility);
+    doc.documentElement.classList.remove('sparklejs-cursor');
+    cursorStyle?.remove();
+    cursorStyle = null;
+    scrollbarStyle?.remove();
+    scrollbarStyle = null;
   }
 
   function onVisibility() {
@@ -213,7 +313,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
       if (raf) window.cancelAnimationFrame(raf);
       raf = 0;
       last = 0;
-    } else if (running && particles.length > 0) {
+    } else if (running && (particles.length > 0 || opts.cursor)) {
       raf = window.requestAnimationFrame(frame);
     }
   }
@@ -222,6 +322,11 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     stop();
     particles = [];
     canvas.remove();
+    doc.documentElement.classList.remove('sparklejs-cursor');
+    cursorStyle?.remove();
+    cursorStyle = null;
+    scrollbarStyle?.remove();
+    scrollbarStyle = null;
   }
 
   function update(next: Partial<SparkleOptions>) {
@@ -229,6 +334,9 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     if (next.onSpawn !== undefined) onSpawn = next.onSpawn;
     canvas.style.zIndex = String(opts.zIndex);
     reduced = opts.respectReducedMotion && prefersReducedMotion();
+    syncCursor();
+    syncScrollbar();
+    if (opts.cursor) ensureLoop();
   }
 
   start();

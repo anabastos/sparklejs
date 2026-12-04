@@ -1,5 +1,25 @@
 export type SparkleShape = 'star' | 'dot' | 'cross';
 
+export interface CursorStyleOptions {
+  /** Tamanho da estrela do cursor em px (default: 7). */
+  size?: number;
+  /** Cor principal (default: primeira cor da paleta). */
+  color?: string;
+  /** Halo em volta da estrela (default: true). */
+  glow?: boolean;
+}
+
+export interface ScrollbarStyleOptions {
+  /** Cor do "polegar". Default: primeira cor da paleta. */
+  thumb?: string;
+  /** Cor do polegar com hover. Default: segunda cor da paleta. */
+  thumbHover?: string;
+  /** Cor do trilho. Default: transparente. */
+  track?: string;
+  /** Largura em px (default: 10). */
+  width?: number;
+}
+
 export interface SparkleOptions {
   /** Elemento que escuta o ponteiro. Default: `document`. */
   target?: HTMLElement | Document | null;
@@ -27,6 +47,13 @@ export interface SparkleOptions {
   burstCount?: number;
   /** Se o usuário pediu menos movimento, só faísca no clique (default: true). */
   respectReducedMotion?: boolean;
+  /**
+   * Troca o cursor do sistema por uma estrela desenhada no canvas.
+   * `true` usa o padrão; objeto ajusta tamanho/cor/glow.
+   */
+  cursor?: boolean | CursorStyleOptions;
+  /** Deixa a barra de rolagem da página com a cara da lib. */
+  scrollbar?: boolean | ScrollbarStyleOptions;
   /** Chamado quando uma partícula nasce (útil pra debug). */
   onSpawn?: (particle: Readonly<Sparkle>) => void;
 }

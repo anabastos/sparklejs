@@ -18,6 +18,8 @@ export const DEFAULTS: ResolvedOptions = {
   burstOnClick: true,
   burstCount: 14,
   respectReducedMotion: true,
+  cursor: false,
+  scrollbar: false,
 };
 
 function pair(value: [number, number] | undefined, fallback: [number, number]): [number, number] {
@@ -43,6 +45,8 @@ export function resolveOptions(options: SparkleOptions = {}): ResolvedOptions {
     burstOnClick: options.burstOnClick ?? DEFAULTS.burstOnClick,
     burstCount: Math.max(0, Math.round(options.burstCount ?? DEFAULTS.burstCount)),
     respectReducedMotion: options.respectReducedMotion ?? DEFAULTS.respectReducedMotion,
+    cursor: options.cursor ?? DEFAULTS.cursor,
+    scrollbar: options.scrollbar ?? DEFAULTS.scrollbar,
   };
 }
 

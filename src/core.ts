@@ -1,5 +1,6 @@
 import { resolveOptions, randomBetween, pick, clamp, type ResolvedOptions } from './options.js';
 import type {
+  BurstOnOptions,
   CursorStyleOptions,
   ScrollbarStyleOptions,
   Sparkle,
@@ -243,9 +244,12 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     }
   }
 
+  // cliques já tratados por burstOn() não disparam o burst global de novo
+  const handledClicks = new WeakSet<Event>();
+
   function onPointerDown(event: PointerEvent) {
     pointer = { x: event.clientX, y: event.clientY, has: true };
-    if (opts.burstOnClick) burst(pointer.x, pointer.y, opts.burstCount);
+    if (opts.burstOnClick && !handledClicks.has(event)) burst(pointer.x, pointer.y, opts.burstCount);
   }
 
   function drawShape(particle: Sparkle, alpha: number) {
@@ -333,6 +337,41 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     }
   }
 
+  function resolveTargets(
+    target: string | Element | Element[] | NodeListOf<Element> | HTMLCollection,
+  ): Element[] {
+    if (typeof target === 'string') return Array.from(doc.querySelectorAll(target));
+    if (target instanceof Element) return [target];
+    return Array.from(target as ArrayLike<Element>);
+  }
+
+  function burstOn(
+    target: string | Element | Element[] | NodeListOf<Element> | HTMLCollection,
+    options: BurstOnOptions = {},
+  ): () => void {
+    const elements = resolveTargets(target);
+    const count = options.count ?? opts.burstCount;
+
+    function handler(event: Event) {
+      handledClicks.add(event);
+      event.stopPropagation(); // não deixa o handler do document soltar de novo
+      const mouse = event as MouseEvent;
+      let x = mouse.clientX;
+      let y = mouse.clientY;
+
+      if ((!x && !y) || options.useCenter) {
+        const rect = (event.currentTarget as Element).getBoundingClientRect();
+        x = rect.left + rect.width / 2;
+        y = rect.top + rect.height / 2;
+      }
+
+      burst(x, y, count);
+    }
+
+    elements.forEach((el) => el.addEventListener('pointerdown', handler));
+    return () => elements.forEach((el) => el.removeEventListener('pointerdown', handler));
+  }
+
   function start() {
     if (running) return;
     running = true;
@@ -403,6 +442,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     destroy,
     update,
     burst,
+    burstOn,
     get canvas() {
       return canvas;
     },
@@ -424,6 +464,9 @@ function inertController(options: SparkleOptions): SparkleController {
     destroy() {},
     update() {},
     burst() {},
+    burstOn() {
+      return () => {};
+    },
     get particleCount() {
       return 0;
     },

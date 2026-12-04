@@ -91,6 +91,22 @@ const sparkles = useSparkleCursor({ burstOnClick: false });
 `SparkleCursor` é um componente que **não renderiza nada** (`return null`) — pode ficar em qualquer
 lugar da árvore.
 
+## Burst em qualquer elemento
+
+O `burstOn()` separa o efeito do cursor: qualquer elemento (ou seletor) solta faísca no clique.
+
+```ts
+const sparkles = createSparkleCursor();
+
+sparkles.burstOn(document.querySelector('#salvar'), { count: 20 }); // um botão
+const off = sparkles.burstOn('button, a', { count: 12 });            // todos
+off(); // desliga
+```
+
+- funciona com `Element`, array, `NodeList`, `HTMLCollection` ou seletor CSS;
+- coordenadas vêm do clique; com teclado (sem coordenadas) usa o centro do elemento (`useCenter`);
+- `stopPropagation` + marcação interna evitam faísca duplicada quando o `burstOnClick` global está ligado.
+
 ## Cursores fofos
 
 O ponteiro pode virar estrela, coração, floco de neve, bolinha ou cruz:

@@ -155,3 +155,34 @@ describe('novos módulos', () => {
     a.destroy();
   });
 });
+
+describe('burstOn', () => {
+  it('solta faísca no clique do elemento e desliga com o retorno', () => {
+    const sparkles = createSparkleCursor({ burstOnClick: false });
+    const btn = document.createElement('button');
+    document.body.appendChild(btn);
+
+    const off = sparkles.burstOn(btn, { count: 7 });
+    btn.dispatchEvent(new PointerEvent('pointerdown', { clientX: 10, clientY: 10, bubbles: true }));
+    expect(sparkles.particleCount).toBe(7);
+
+    off();
+    btn.dispatchEvent(new PointerEvent('pointerdown', { clientX: 10, clientY: 10, bubbles: true }));
+    expect(sparkles.particleCount).toBe(7);
+    sparkles.destroy();
+  });
+
+  it('aceita seletor e não duplica com o burst global', () => {
+    const sparkles = createSparkleCursor({ burstCount: 5 });
+    const btn = document.createElement('button');
+    btn.id = 'alvo';
+    document.body.appendChild(btn);
+
+    const off = sparkles.burstOn('#alvo', { count: 3 });
+    btn.dispatchEvent(new PointerEvent('pointerdown', { clientX: 5, clientY: 5, bubbles: true }));
+    // 3 do burstOn (o global foi barrado pelo stopPropagation)
+    expect(sparkles.particleCount).toBe(3);
+    off();
+    sparkles.destroy();
+  });
+});

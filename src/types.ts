@@ -74,6 +74,13 @@ export type Sparkle = {
   shape: SparkleShape;
 };
 
+export interface BurstOnOptions {
+  /** Quantas faíscas por clique (default: `burstCount`). */
+  count?: number;
+  /** Usa o centro do elemento quando o evento não traz coordenadas (teclado). */
+  useCenter?: boolean;
+}
+
 export interface SparkleController {
   /** Liga a escuta de eventos e o loop de animação. */
   start(): void;
@@ -85,6 +92,14 @@ export interface SparkleController {
   update(next: Partial<SparkleOptions>): void;
   /** Solta faíscas em (x, y) — default: último ponteiro conhecido. */
   burst(x?: number, y?: number, count?: number): void;
+  /**
+   * Faz qualquer elemento (ou seletor) soltar faísca no clique — independente
+   * do cursor. Devolve a função pra desligar.
+   */
+  burstOn(
+    target: string | Element | Element[] | NodeListOf<Element> | HTMLCollection,
+    options?: BurstOnOptions,
+  ): () => void;
   /** O canvas montado (null em SSR). */
   readonly canvas: HTMLCanvasElement | null;
   /** Quantas partículas estão vivas agora (útil em teste). */

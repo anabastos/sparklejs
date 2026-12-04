@@ -351,6 +351,24 @@ npm i sparklejs
     </div>
 
     <div class="panel">
+      <h2>burst em qualquer botão ✨</h2>
+      <p>
+        O <code>burstOn()</code> faz <b>qualquer elemento</b> soltar faísca no clique — separado do cursor:
+      </p>
+      <pre><code>const sparkles = createSparkleCursor()
+
+<span class="c">// um botão</span>
+sparkles.burstOn(document.querySelector('#salvar'), { count: 20 })
+
+<span class="c">// todos de uma vez (devolve o "desliga")</span>
+const off = sparkles.burstOn('button, a', { count: 12 })</code></pre>
+      <p>Nesta página todo botão e link solta faísca. Testa aí 👇</p>
+      <div class="presets">
+        <button id="burst-demo">clica em mim ✨</button>
+      </div>
+    </div>
+
+    <div class="panel">
       <h2>animações fofas 🎀</h2>
       <p>Faíscas flutuando sozinhas no fundo — os "objetos se movendo" do roadmap de 2005:</p>
       <div class="presets" id="ambient-demo">
@@ -642,6 +660,9 @@ sparkles.destroy()             <span class="c">// tchau, sem lixo no DOM</span><
         $('t-ambient').setAttribute('aria-pressed', 'true');
       });
     });
+
+    /* todo botão e link da doc solta faísca (e não duplica com o burst global) */
+    sparkles.burstOn('button, a', { count: 14 });
 
     const PRESETS = {
       geocities: { colors: ['#ff5c8a', '#ffe96b', '#ffffff'], shapes: ['star'], density: 1.6, gravity: 60, size: [2, 5] },

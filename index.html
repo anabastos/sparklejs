@@ -63,21 +63,20 @@
     header { text-align: center; margin-bottom: 16px; }
 
     header img {
-      width: 180px;
+      width: 320px;
       image-rendering: pixelated;
       animation: float 3.6s ease-in-out infinite;
       filter: drop-shadow(0 6px 0 #ffb3d1);
     }
     @keyframes float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-6px) rotate(1deg); } }
 
-    h1.title {
-      font-size: clamp(30px, 8vw, 52px);
-      margin: 6px 0 2px;
-      color: var(--pink);
-      text-shadow: 2px 2px 0 #fff, 4px 4px 0 #ffb3d1;
-      letter-spacing: -.01em;
+    .title-tag {
+      margin: 4px 0 2px;
+      font-size: clamp(17px, 3.4vw, 24px);
+      color: var(--purple);
+      letter-spacing: .14em;
+      text-transform: lowercase;
     }
-    h1.title small { font-size: .42em; display: block; color: var(--purple); text-shadow: none; letter-spacing: .2em; }
 
     .subtitle { margin: 0 0 10px; color: var(--purple); font-size: 14px; }
 
@@ -229,7 +228,7 @@
   <div class="page">
     <header>
       <img src="logo.gif" alt="logo do sparkle.js" />
-      <h1 class="title">sparkle.js <small>~ a lib mais fofa da internet ~</small></h1>
+      <p class="title-tag">~ a lib mais fofa da internet ~</p>
       <p class="subtitle">faíscas no cursor, tipo 1999 — mas em canvas e sem dependência</p>
       <div class="badges">
         <span>zero dependências</span>

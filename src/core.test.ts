@@ -115,3 +115,43 @@ describe('cursor e scrollbar', () => {
     sparkles.destroy();
   });
 });
+
+describe('novos módulos', () => {
+  it('hit counter incrementa com storage de memória', async () => {
+    const { createHitCounter } = await import('./counter.js');
+    const el = document.createElement('span');
+    document.body.appendChild(el);
+    const bag = new Map<string, number>();
+    const storage = {
+      get: (k: string) => (bag.has(k) ? (bag.get(k) as number) : null),
+      set: (k: string, v: number) => void bag.set(k, v),
+    };
+    const c = createHitCounter({ key: 'k', storage, start: 10, el });
+    await new Promise((r) => setTimeout(r, 10));
+    expect(c.count).toBe(11);
+    expect(el.textContent).toBe('000011');
+    const again = createHitCounter({ key: 'k', storage, start: 10, increment: false });
+    await again.refresh();
+    expect(again.count).toBe(11);
+  });
+
+  it('playlist do spotify monta o embed certo e remove no destroy', async () => {
+    const { createSpotifyPlaylist, embedUrl, parseSpotifyUrl } = await import('./playlist.js');
+    expect(parseSpotifyUrl('https://open.spotify.com/playlist/abc123?si=xyz')).toEqual({ kind: 'playlist', id: 'abc123' });
+    expect(embedUrl('spotify:playlist:abc123', true)).toContain('/embed/playlist/abc123');
+
+    const p = createSpotifyPlaylist({ url: 'https://open.spotify.com/playlist/abc123', hidden: true });
+    expect(p.iframe?.src).toContain('/embed/playlist/abc123');
+    expect(document.querySelectorAll('[data-sparklejs="playlist"]').length).toBe(1);
+    p.show();
+    p.destroy();
+    expect(document.querySelectorAll('[data-sparklejs="playlist"]').length).toBe(0);
+  });
+
+  it('ambient vira inerte sem canvas (jsdom) em vez de quebrar', async () => {
+    const { createSparkleAmbient } = await import('./ambient.js');
+    const a = createSparkleAmbient({ count: 5 });
+    expect(a.particleCount).toBeGreaterThanOrEqual(0);
+    a.destroy();
+  });
+});

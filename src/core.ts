@@ -7,6 +7,33 @@ import type {
   SparkleOptions,
 } from './types.js';
 
+/** Coração centrado em (0,0). */
+function drawHeartShape(ctx: CanvasRenderingContext2D, s: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, s * 0.85);
+  ctx.bezierCurveTo(-s * 1.35, -s * 0.15, -s * 0.55, -s * 1.15, 0, -s * 0.45);
+  ctx.bezierCurveTo(s * 0.55, -s * 1.15, s * 1.35, -s * 0.15, 0, s * 0.85);
+  ctx.fill();
+}
+
+/** Floco de neve de 6 pontas com bracinhos. */
+function drawSnowShape(ctx: CanvasRenderingContext2D, s: number) {
+  ctx.lineWidth = Math.max(0.7, s * 0.22);
+  for (let i = 0; i < 6; i += 1) {
+    const angle = (Math.PI / 3) * i;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(angle) * s * 1.4, Math.sin(angle) * s * 1.4);
+    const bx = Math.cos(angle) * s * 0.85;
+    const by = Math.sin(angle) * s * 0.85;
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + Math.cos(angle + 0.7) * s * 0.5, by + Math.sin(angle + 0.7) * s * 0.5);
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + Math.cos(angle - 0.7) * s * 0.5, by + Math.sin(angle - 0.7) * s * 0.5);
+    ctx.stroke();
+  }
+}
+
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,6 +95,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     if (!opts.cursor) return null;
     const cfg = opts.cursor === true ? {} : opts.cursor;
     return {
+      shape: cfg.shape ?? 'star',
       size: cfg.size ?? 7,
       color: cfg.color ?? opts.colors[0] ?? '#95ff77',
       glow: cfg.glow ?? true,
@@ -126,22 +154,46 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     const s = cfg.size;
     ctx.save();
     ctx.translate(px, py);
-    ctx.rotate(cursorSpin);
     ctx.fillStyle = cfg.color;
+    ctx.strokeStyle = cfg.color;
     if (cfg.glow) {
       ctx.shadowColor = cfg.color;
       ctx.shadowBlur = s * 2.4;
     }
-    ctx.beginPath();
-    ctx.moveTo(0, -s * 1.6);
-    ctx.quadraticCurveTo(s * 0.24, -s * 0.24, s * 1.6, 0);
-    ctx.quadraticCurveTo(s * 0.24, s * 0.24, 0, s * 1.6);
-    ctx.quadraticCurveTo(-s * 0.24, s * 0.24, -s * 1.6, 0);
-    ctx.quadraticCurveTo(-s * 0.24, -s * 0.24, 0, -s * 1.6);
-    ctx.fill();
+
+    if (cfg.shape === 'heart') {
+      drawHeartShape(ctx, s * 0.92);
+    } else if (cfg.shape === 'snow') {
+      ctx.rotate(cursorSpin * 0.6);
+      drawSnowShape(ctx, s);
+    } else if (cfg.shape === 'dot') {
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (cfg.shape === 'cross') {
+      ctx.lineWidth = Math.max(1, s * 0.3);
+      ctx.beginPath();
+      ctx.moveTo(-s, 0);
+      ctx.lineTo(s, 0);
+      ctx.moveTo(0, -s);
+      ctx.lineTo(0, s);
+      ctx.stroke();
+    } else {
+      ctx.rotate(cursorSpin);
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 1.6);
+      ctx.quadraticCurveTo(s * 0.24, -s * 0.24, s * 1.6, 0);
+      ctx.quadraticCurveTo(s * 0.24, s * 0.24, 0, s * 1.6);
+      ctx.quadraticCurveTo(-s * 0.24, s * 0.24, -s * 1.6, 0);
+      ctx.quadraticCurveTo(-s * 0.24, -s * 0.24, 0, -s * 1.6);
+      ctx.fill();
+    }
+
     ctx.restore();
     cursorSpin += 0.03;
   }
+
+
 
   function sizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -206,7 +258,11 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     ctx.rotate(particle.rotation);
     const s = particle.size;
 
-    if (particle.shape === 'dot') {
+    if (particle.shape === 'heart') {
+      drawHeartShape(ctx, s * 0.9);
+    } else if (particle.shape === 'snow') {
+      drawSnowShape(ctx, s);
+    } else if (particle.shape === 'dot') {
       ctx.beginPath();
       ctx.arc(0, 0, s * 0.45, 0, Math.PI * 2);
       ctx.fill();

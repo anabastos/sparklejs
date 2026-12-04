@@ -1,7 +1,9 @@
-export type SparkleShape = 'star' | 'dot' | 'cross';
+export type SparkleShape = 'star' | 'dot' | 'cross' | 'heart' | 'snow';
 
 export interface CursorStyleOptions {
-  /** Tamanho da estrela do cursor em px (default: 7). */
+  /** Formato do cursor (default: 'star'). Também aceita 'heart', 'snow', 'dot', 'cross'. */
+  shape?: SparkleShape;
+  /** Tamanho do cursor em px (default: 7). */
   size?: number;
   /** Cor principal (default: primeira cor da paleta). */
   color?: string;

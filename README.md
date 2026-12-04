@@ -91,6 +91,56 @@ const sparkles = useSparkleCursor({ burstOnClick: false });
 `SparkleCursor` é um componente que **não renderiza nada** (`return null`) — pode ficar em qualquer
 lugar da árvore.
 
+## Cursores fofos
+
+O ponteiro pode virar estrela, coração, floco de neve, bolinha ou cruz:
+
+```ts
+createSparkleCursor({
+  cursor: { shape: 'heart', size: 9, color: '#ff5c8a', glow: true },
+});
+```
+
+| shape | vira |
+|---|---|
+| `star` | ✦ estrela de 4 pontas girando (default) |
+| `heart` | ♥ coração |
+| `snow` | ❄ floco de neve de 6 pontas |
+| `dot` | ● bolinha |
+| `cross` | ✚ cruz |
+
+O ponteiro do sistema some (`.sparklejs-cursor`) e o `destroy()` devolve tudo ao normal.
+
+## Animações (faíscas sozinhas)
+
+`createSparkleAmbient()` solta partículas que sobem devagar e renascem embaixo — o "objetos se movendo"
+do roadmap antigo, agora com coração e neve:
+
+```ts
+createSparkleAmbient({ shapes: ['heart'], colors: ['#ff5c8a', '#ff8fb0'], count: 26 });
+```
+
+Presets que a doc mostra: **corações caindo**, **neve**, **estrelas subindo** e **confete**.
+Respeita `prefers-reduced-motion` (não anima pra quem pediu menos movimento).
+
+## Contador de visitas
+
+```ts
+createHitCounter({ el: document.getElementById('hits'), key: 'meu-site' });
+// rodapé: "você é o visitante número 001337"
+```
+
+`localStorage` por padrão; passe `storage: { get, set }` pra falar com a sua API (o padrão "de
+mentirinha" continua funcionando). `storage: 'none'` guarda só em memória.
+
+## Playlist do Spotify
+
+```ts
+createSpotifyPlaylist({ url: 'https://open.spotify.com/playlist/…', position: 'bottom-left' });
+```
+
+Embed oficial (sem API key, sem SDK), com barrinha pra abrir/fechar e `destroy()`.
+
 ## Extras de 1999 (mas sem jQuery)
 
 ```ts
@@ -132,10 +182,10 @@ Lembre de regerar depois de mexer no código.
 - [x] Sparkling cursor
 - [x] Burst on click
 - [x] Custom cursor (`cursor: true`)
-- [ ] Hit counter (precisa de backend — a ideia é uma interface `storage` plugável)
-- [ ] Playlist do Spotify
+- [x] Hit counter (`createHitCounter`, com `storage` plugável)
+- [x] Playlist do Spotify (`createSpotifyPlaylist`)
 - [x] Scrollbar customizada (`scrollbar: true`)
-- [ ] Objetos se movendo / animações
+- [x] Objetos se movendo / animações (`createSparkleAmbient`)
 
 ## Licença
 

@@ -27,15 +27,22 @@
       color: var(--ink);
       font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Trebuchet MS", cursive;
       line-height: 1.7;
-      background-color: #ffe3f0;
-      background-image:
-        radial-gradient(circle at 12px 12px, #ffffff 7px, transparent 8px),
-        radial-gradient(circle at 36px 36px, #ffb3d1 6px, transparent 7px);
-      background-size: 48px 48px, 48px 48px;
+      background-color: #ffeef6;
+      /* pontinhos pequenininhos, de fundo — pra borda pontilhada grande aparecer */
+      background-image: radial-gradient(circle at 8px 8px, #ffd7e7 1.6px, transparent 1.8px);
+      background-size: 16px 16px;
       padding: 0 0 60px;
     }
 
-    .page { max-width: 860px; margin: 0 auto; padding: 18px 12px 0; }
+    .page {
+      max-width: 880px;
+      margin: 18px auto 0;
+      padding: 26px 22px 10px;
+      /* a borda pontilhada rosa original — 10px, como no index.html de 2019 */
+      border: 10px dotted pink;
+      border-radius: 6px;
+      background: #ffffff;
+    }
 
     .ticker {
       overflow: hidden;

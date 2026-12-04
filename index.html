@@ -1,12 +1,431 @@
-<!-- Yes, im using inline css cuz it's so retro -->
+<!doctype html>
+<html lang="pt-BR">
 
-<link rel="stylesheet" href="style.css">
-<div style="display: flex; align-content: center; justify-content: center;">
-    <img src="logo.gif" id="pic2">
-</div>
-<div style="position:absolute;border: 10px dotted pink;padding:20px;margin: 10%;width:70%;">
-    <h1 id="topic">Welcome to SparkleJS!</h1>
-    Your modern retro lib
-    <h1 id="topic">News and Updates</h1>
-    In construction
-</div>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>sparkle.js — faíscas no cursor, tipo 1999</title>
+  <meta name="description" content="Sparkle.js: rastro de faíscas no cursor em canvas, zero dependências, funciona em qualquer site e em React." />
+  <meta name="theme-color" content="#0b0b12" />
+  <link rel="icon" href="logo.gif" />
+  <style>
+    :root {
+      --bg: #0a0a10;
+      --panel: #12121b;
+      --line: #2a2a3a;
+      --ink: #eae6ff;
+      --soft: #a9a3c4;
+      --dim: #6f6a8a;
+      --neon: #95ff77;
+      --pink: #ff5c8a;
+      --blue: #7aa2ff;
+      --yellow: #ffd75c;
+      --mono: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(900px 500px at 12% -10%, rgba(255, 92, 138, .16), transparent 60%),
+        radial-gradient(800px 480px at 90% 0%, rgba(122, 162, 255, .14), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, .014) 0 10px, transparent 10px 20px),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--mono);
+      line-height: 1.7;
+      padding: 32px 18px 80px;
+    }
+
+    .wrap { max-width: 880px; margin: 0 auto; }
+
+    .marquee {
+      overflow: hidden;
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0f0f16;
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--neon);
+      padding: 7px 0;
+      margin-bottom: 26px;
+    }
+    .marquee span { display: inline-block; animation: slide 22s linear infinite; padding-left: 100%; }
+    @keyframes slide { to { transform: translateX(-100%); } }
+
+    header { text-align: center; margin-bottom: 34px; }
+
+    header img { width: 150px; image-rendering: pixelated; filter: drop-shadow(0 0 28px rgba(149, 255, 119, .35)); }
+
+    h1 {
+      font-size: clamp(30px, 7vw, 52px);
+      line-height: 1;
+      margin: 14px 0 8px;
+      letter-spacing: -.02em;
+      color: #fff;
+    }
+    h1 em { color: var(--neon); font-style: normal; }
+
+    .tagline { color: var(--soft); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; margin: 0; }
+
+    .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; font-size: 10px; }
+    .badges span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--dim); }
+
+    h2 {
+      font-size: 12px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--neon);
+      margin: 44px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2::before { content: '✦'; color: var(--pink); }
+
+    p { color: var(--soft); font-size: 14px; }
+    a { color: var(--neon); }
+
+    .card {
+      background: linear-gradient(180deg, #14141e, #101018);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      background: #08080d;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    code { font-family: var(--mono); color: #d8d3f0; }
+    pre .k { color: var(--pink); }
+    pre .s { color: var(--neon); }
+    pre .c { color: var(--dim); }
+
+    /* playgroud */
+    .play {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .play { grid-template-columns: 1fr; } }
+
+    .controls { display: grid; gap: 12px; }
+    .row { display: grid; gap: 4px; }
+    .row label { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); display: flex; justify-content: space-between; }
+    .row label b { color: var(--neon); font-weight: 400; }
+
+    input[type="range"] { width: 100%; accent-color: #95ff77; }
+
+    .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .swatch[aria-pressed="true"] { border-color: #fff; }
+
+    .shapes, .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      background: #0d0d14;
+      color: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    button:hover { color: var(--ink); border-color: #3a3a50; }
+    button[aria-pressed="true"] { color: #06110a; background: var(--neon); border-color: var(--neon); }
+
+    .stage {
+      min-height: 260px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--dim);
+      font-size: 12px;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 40%, rgba(149, 255, 119, .05), transparent 70%);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--dim); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 400; }
+    td code { color: var(--neon); }
+
+    footer { margin-top: 50px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--dim); font-size: 11px; text-align: center; }
+    footer .sig { color: var(--pink); }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="marquee"><span>✦ bem-vindo(a) ao meu site ✦ melhor visualizado em 800×600 ✦ sparkle.js v1 ✦ mexe o mouse, vai ✦</span></div>
+
+    <header>
+      <img src="logo.gif" alt="logo do sparkle.js" />
+      <h1>sparkle<em>.js</em></h1>
+      <p class="tagline">faíscas no cursor, tipo 1999 — mas em canvas</p>
+      <div class="badges">
+        <span>zero dependências</span>
+        <span>~6 kb gzip</span>
+        <span>vanilla + react</span>
+        <span>WTFPL</span>
+      </div>
+    </header>
+
+    <p>
+      O rastro de faíscas que existia em todo site da Geocities, feito direito: um único canvas em
+      <code>position: fixed</code>, partículas com física de verdade, <code>prefers-reduced-motion</code> respeitado
+      e limpeza completa no <code>destroy()</code>. Sem 120 <code>&lt;div&gt;</code> no DOM.
+    </p>
+
+    <h2>instalar</h2>
+    <pre><code><span class="c"># npm</span>
+npm i sparklejs
+
+<span class="c"># ou direto no html</span>
+&lt;script type="module"&gt;
+  import { createSparkleCursor } from 'https://esm.sh/sparklejs'
+  createSparkleCursor()
+&lt;/script&gt;</code></pre>
+
+    <h2>brincar</h2>
+    <div class="play">
+      <div class="controls card">
+        <div class="row">
+          <label>densidade <b id="v-density">1.0</b></label>
+          <input id="density" type="range" min="0" max="4" step="0.1" value="1" />
+        </div>
+        <div class="row">
+          <label>tamanho <b id="v-size">2–5 px</b></label>
+          <input id="size" type="range" min="1" max="8" step="0.5" value="3.5" />
+        </div>
+        <div class="row">
+          <label>vida <b id="v-life">500–1100 ms</b></label>
+          <input id="life" type="range" min="200" max="2200" step="50" value="800" />
+        </div>
+        <div class="row">
+          <label>gravidade <b id="v-grav">90</b></label>
+          <input id="gravity" type="range" min="-200" max="400" step="10" value="90" />
+        </div>
+        <div class="row">
+          <label>cores</label>
+          <div class="swatches" id="swatches"></div>
+        </div>
+        <div class="row">
+          <label>formas</label>
+          <div class="shapes" id="shapes">
+            <button data-shape="star" aria-pressed="true">estrela</button>
+            <button data-shape="dot" aria-pressed="true">bolinha</button>
+            <button data-shape="cross" aria-pressed="true">cruz</button>
+          </div>
+        </div>
+        <div class="row">
+          <label>presets</label>
+          <div class="presets" id="presets">
+            <button data-preset="geocities">geocities</button>
+            <button data-preset="rave">rave</button>
+            <button data-preset="neve">neve</button>
+            <button data-preset="fogo">fogo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        passe o mouse aqui ✦ (e clique pra explosão)
+        <br /><br />
+        <button id="burst">explodir faíscas</button>
+      </div>
+    </div>
+
+    <h2>vanilla</h2>
+    <pre><code><span class="k">import</span> { createSparkleCursor } <span class="k">from</span> <span class="s">'sparklejs'</span>
+
+<span class="k">const</span> sparkles = <span class="k">new</span> createSparkleCursor({
+  colors: [<span class="s">'#95ff77'</span>, <span class="s">'#ff5c8a'</span>],
+  shapes: [<span class="s">'star'</span>, <span class="s">'dot'</span>],
+  density: <span class="s">1.2</span>,
+  gravity: <span class="s">90</span>,
+})
+
+sparkles.burst(<span class="s">100</span>, <span class="s">100</span>)   <span class="c">// estoura faíscas num ponto</span>
+sparkles.update({ density: <span class="s">0.4</span> }) <span class="c">// troca opções na hora</span>
+sparkles.destroy()            <span class="c">// remove canvas + listeners</span></code></pre>
+
+    <h2>react</h2>
+    <pre><code><span class="k">import</span> { SparkleCursor } <span class="k">from</span> <span class="s">'sparklejs/react'</span>
+
+<span class="k">export function</span> App() {
+  <span class="k">return</span> (
+    &lt;&gt;
+      &lt;SparkleCursor density={<span class="s">1.4</span>} colors={[<span class="s">'#95ff77'</span>]} /&gt;
+      &lt;p&gt;mexe o mouse ✦&lt;/p&gt;
+    &lt;/&gt;
+  )
+}
+
+<span class="c">// ou com o hook, pra soltar faísca no clique de um botão:</span>
+<span class="k">const</span> sparkles = useSparkleCursor({ burstOnClick: <span class="k">false</span> })
+&lt;button onClick={(e) =&gt; sparkles.current?.burst(e.clientX, e.clientY)}&gt;plim&lt;/button&gt;</code></pre>
+
+    <h2>opções</h2>
+    <table>
+      <thead><tr><th>opção</th><th>default</th><th>o que faz</th></tr></thead>
+      <tbody>
+        <tr><td><code>target</code></td><td><code>document</code></td><td>elemento que escuta o ponteiro</td></tr>
+        <tr><td><code>colors</code></td><td>5 cores</td><td>paleta sorteada por partícula</td></tr>
+        <tr><td><code>shapes</code></td><td><code>star, dot, cross</code></td><td>formatos sorteados</td></tr>
+        <tr><td><code>density</code></td><td><code>1</code></td><td>faíscas por movimento (aceita fração)</td></tr>
+        <tr><td><code>size</code></td><td><code>[2, 5]</code></td><td>tamanho em px, <code>[min, max]</code></td></tr>
+        <tr><td><code>lifetime</code></td><td><code>[500, 1100]</code></td><td>vida em ms, <code>[min, max]</code></td></tr>
+        <tr><td><code>speed</code></td><td><code>[12, 55]</code></td><td>velocidade inicial px/s</td></tr>
+        <tr><td><code>gravity</code></td><td><code>90</code></td><td>aceleração pra baixo (negativo = sobe)</td></tr>
+        <tr><td><code>friction</code></td><td><code>0.86</code></td><td>atrito do ar, 0–1</td></tr>
+        <tr><td><code>burstOnClick</code></td><td><code>true</code></td><td>explode faíscas no clique/tap</td></tr>
+        <tr><td><code>burstCount</code></td><td><code>14</code></td><td>quantas por clique</td></tr>
+        <tr><td><code>respectReducedMotion</code></td><td><code>true</code></td><td>com <em>reduce</em>, só faísca no clique</td></tr>
+        <tr><td><code>zIndex</code></td><td><code>2147483000</code></td><td>empilhamento do canvas</td></tr>
+      </tbody>
+    </table>
+
+    <h2>controller</h2>
+    <table>
+      <thead><tr><th>método</th><th>o que faz</th></tr></thead>
+      <tbody>
+        <tr><td><code>burst(x?, y?, count?)</code></td><td>solta faíscas (default: último ponteiro)</td></tr>
+        <tr><td><code>update(opções)</code></td><td>mescla opções em tempo real</td></tr>
+        <tr><td><code>start() / stop()</code></td><td>liga/desliga a escuta e o loop</td></tr>
+        <tr><td><code>destroy()</code></td><td>remove canvas, listeners e partículas</td></tr>
+        <tr><td><code>particleCount</code></td><td>quantas estão vivas agora</td></tr>
+      </tbody>
+    </table>
+
+    <h2>notas de implementação</h2>
+    <ul>
+      <li>um canvas só, com <code>devicePixelRatio</code> limitado a 2.5 pra não derreter em tela retina;</li>
+      <li>o loop para sozinho quando não há partícula viva e pausa com a aba escondida;</li>
+      <li>com <code>prefers-reduced-motion: reduce</code> nada segue o mouse — só o clique solta faísca;</li>
+      <li>sem canvas disponível (SSR, jsdom) o controller vira inerte em vez de explodir;</li>
+      <li>teto de 400 partículas pra ninguém travar a página com <code>density: 10</code>.</li>
+    </ul>
+
+    <footer>
+      feito com <span class="sig">✦</span> pela <a href="https://anabastos.me">ana</a> ·
+      <a href="https://github.com/anabastos/sparklejs">github</a> ·
+      licença WTFPL
+    </footer>
+  </div>
+
+  <script type="module">
+    import { createSparkleCursor } from './vendor/sparklejs.js';
+
+    const PALETTE = ['#95ff77', '#ff5c8a', '#7aa2ff', '#ffd75c', '#ffffff', '#b28dff', '#5ce1ff'];
+    const state = { colors: ['#95ff77', '#ff5c8a', '#7aa2ff'], shapes: ['star', 'dot', 'cross'], density: 1, size: 3.5, lifetime: 800, gravity: 90 };
+
+    const sparkles = createSparkleCursor({
+      colors: state.colors,
+      shapes: state.shapes,
+      density: state.density,
+      size: [state.size * 0.6, state.size * 1.4],
+      lifetime: [state.lifetime * 0.6, state.lifetime * 1.3],
+      gravity: state.gravity,
+      target: document,
+    });
+
+    const $ = (id) => document.getElementById(id);
+
+    // swatches
+    const swatches = $('swatches');
+    PALETTE.forEach((color) => {
+      const b = document.createElement('button');
+      b.className = 'swatch';
+      b.style.background = color;
+      b.dataset.color = color;
+      b.setAttribute('aria-pressed', String(state.colors.includes(color)));
+      b.addEventListener('click', () => {
+        const has = state.colors.includes(color);
+        state.colors = has ? state.colors.filter((c) => c !== color) : [...state.colors, color];
+        if (!state.colors.length) state.colors = [color];
+        b.setAttribute('aria-pressed', String(state.colors.includes(color)));
+        sparkles.update({ colors: state.colors });
+      });
+      swatches.appendChild(b);
+    });
+
+    $('density').addEventListener('input', (e) => {
+      state.density = Number(e.target.value);
+      $('v-density').textContent = state.density.toFixed(1);
+      sparkles.update({ density: state.density });
+    });
+
+    $('size').addEventListener('input', (e) => {
+      state.size = Number(e.target.value);
+      $('v-size').textContent = `${(state.size * 0.6).toFixed(1)}–${(state.size * 1.4).toFixed(1)} px`;
+      sparkles.update({ size: [state.size * 0.6, state.size * 1.4] });
+    });
+
+    $('life').addEventListener('input', (e) => {
+      state.lifetime = Number(e.target.value);
+      $('v-life').textContent = `${Math.round(state.lifetime * 0.6)}–${Math.round(state.lifetime * 1.3)} ms`;
+      sparkles.update({ lifetime: [state.lifetime * 0.6, state.lifetime * 1.3] });
+    });
+
+    $('gravity').addEventListener('input', (e) => {
+      state.gravity = Number(e.target.value);
+      $('v-grav').textContent = state.gravity;
+      sparkles.update({ gravity: state.gravity });
+    });
+
+    document.querySelectorAll('[data-shape]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const shape = btn.dataset.shape;
+        const on = state.shapes.includes(shape);
+        state.shapes = on ? state.shapes.filter((s) => s !== shape) : [...state.shapes, shape];
+        if (!state.shapes.length) state.shapes = [shape];
+        btn.setAttribute('aria-pressed', String(state.shapes.includes(shape)));
+        sparkles.update({ shapes: state.shapes });
+      });
+    });
+
+    $('burst').addEventListener('click', (e) => sparkles.burst(e.clientX, e.clientY, 40));
+
+    const PRESETS = {
+      geocities: { colors: ['#95ff77', '#ffd75c', '#ffffff'], shapes: ['star'], density: 1.6, gravity: 60, size: [2, 5] },
+      rave: { colors: ['#ff5c8a', '#95ff77', '#5ce1ff'], shapes: ['star', 'cross'], density: 2.2, gravity: -40, size: [3, 7] },
+      neve: { colors: ['#ffffff', '#cfe6ff', '#9ec9ff'], shapes: ['dot'], density: 1.2, gravity: 220, size: [1.5, 3.5] },
+      fogo: { colors: ['#ffd75c', '#ff8a3c', '#ff4d3c'], shapes: ['dot', 'star'], density: 2, gravity: -160, size: [2, 5] },
+    };
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = PRESETS[btn.dataset.preset];
+        state.colors = preset.colors;
+        state.shapes = preset.shapes;
+        state.density = preset.density;
+        state.gravity = preset.gravity;
+        sparkles.update(preset);
+        $('density').value = String(preset.density);
+        $('v-density').textContent = preset.density.toFixed(1);
+        $('gravity').value = String(preset.gravity);
+        $('v-grav').textContent = preset.gravity;
+        document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-pressed', String(preset.colors.includes(b.dataset.color))));
+        document.querySelectorAll('[data-shape]').forEach((b) => b.setAttribute('aria-pressed', String(preset.shapes.includes(b.dataset.shape))));
+      });
+    });
+  </script>
+</body>
+
+</html>

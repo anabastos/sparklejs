@@ -1,48 +1,128 @@
+<p align="center">
+  <img src="logo.gif" alt="sparkle.js" width="160" />
+</p>
 
--=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+<h1 align="center">sparkle.js</h1>
 
-<a href="htttp://anabastos.github.io/sparklejs">
-    <img style="vertical-align: top;" src="logo.gif" alt="logo" height="200px">
-</a>
+<p align="center">
+  <b>O rastro de faíscas dos sites de 1999 — feito direito, em canvas.</b><br />
+  <a href="https://anabastos.github.io/sparklejs/">documentação e playground</a> ·
+  <a href="https://www.npmjs.com/package/sparklejs">npm</a> ·
+  <a href="https://github.com/anabastos/sparklejs/issues">issues</a>
+</p>
 
-> *~By [An4bAsT0S](http://github.com/anabastos)*
+```bash
+npm i sparklejs
+```
 
-&nbsp;
-&nbsp;
+```ts
+import { createSparkleCursor } from 'sparklejs';
 
- :sparkles: :star: Now your website can look like the past but on the future. :star: :sparkles:
+const sparkles = createSparkleCursor({
+  colors: ['#95ff77', '#ff5c8a', '#7aa2ff'],
+  density: 1.2,
+});
 
-**Sparkle.js** is a free, cute and 90s style library to make retro-looking websites on the world wide internet providing highly customizable geocities inspired effects and features like mouse sparkles :sparkles: and music :musical_note:.
+// quando quiser: sparkles.destroy()
+```
 
-We're inspired by the "anti-design brutalism" to make this lib and we think that the nostagia can have positive impact on the creativity and open a little bit the concept of what is good or bad design.
+```tsx
+// React
+import { SparkleCursor } from 'sparklejs/react';
 
-It's written Javascript using [Ramda.js](http://ramdajs.com/).
+export const App = () => <SparkleCursor density={1.4} gravity={90} />;
+```
 
-&nbsp;
-&nbsp;
-&nbsp;
+## Por que não é mais um trecho de jQuery de 2005
 
-###  :sparkles: [HOMEPAGE](http://anabastos.me/sparklejs) :sparkles: |  :sparkles: [NPM](https://www.npmjs.com/package/sparklejs) :sparkles: 
+O clássico (o "Tinkerbell magic sparkle" do mf2fm) cria **120 divs** e move cada uma no `setInterval`.
+Funciona, mas: 120 nós no DOM, sem física, sem respeito a `prefers-reduced-motion` e matando a bateria
+do celular.
 
-&nbsp;
+Aqui é um **canvas único**, partículas com velocidade/gravidade/atrito de verdade e tudo limpo no
+`destroy()`:
 
-## * ~ Get Sparkled ~ *
+- **um canvas** em `position: fixed`, `pointer-events: none`, `devicePixelRatio` limitado a 2.5;
+- **loop que dorme**: para o `requestAnimationFrame` quando não há partícula viva e pausa com a aba
+  escondida;
+- **`prefers-reduced-motion`**: com *reduce*, nada segue o mouse — só o clique solta faísca (dá pra
+  desligar com `respectReducedMotion: false`);
+- **sem canvas** (SSR, jsdom antigo) o controller vira inerte em vez de explodir o import;
+- **teto de 400 partículas** pra `density: 10` não travar a página;
+- **zero dependências**, ~4,5 kb minificado.
 
-Just import in your html the js :)
+## API
 
-## * ~ Features ~ *
+### `createSparkleCursor(options?)`
 
-- [ ] Sparkling Cursor
-- [ ] Custom Cursor
-- [ ] Hit counter
-- [ ] Online Users Counter
-- [ ] Play music / playlist from spotify
-- [ ] Custom Scrollbar
-- [ ] Moving Objects
-- [ ] Animations(?)
+Devolve um controller com `burst(x?, y?, count?)`, `update(opções)`, `start()`, `stop()`,
+`destroy()`, `particleCount` e `canvas`.
 
-## * ~ License ~ *
+| opção | default | o que faz |
+|---|---|---|
+| `target` | `document` | elemento que escuta o ponteiro |
+| `colors` | 5 cores | paleta sorteada por partícula |
+| `shapes` | `star, dot, cross` | formatos sorteados |
+| `density` | `1` | faíscas por movimento (aceita fração: `0.4`) |
+| `size` | `[2, 5]` | tamanho em px, `[min, max]` |
+| `lifetime` | `[500, 1100]` | vida em ms |
+| `speed` | `[12, 55]` | velocidade inicial px/s |
+| `gravity` | `90` | aceleração pra baixo (negativo sobe) |
+| `friction` | `0.86` | atrito, 0–1 |
+| `burstOnClick` | `true` | explosão no clique/tap |
+| `burstCount` | `14` | faíscas por clique |
+| `zIndex` | `2147483000` | empilhamento do canvas |
+| `respectReducedMotion` | `true` | respeita o *reduce motion* do sistema |
+| `onSpawn` | — | callback por partícula (debug) |
 
-Sparkle.js is available under the [WTFPL](http://www.wtfpl.net/) license which is how the internet was like in the 90s unless you put a watermark.
+### React
 
-.:.:.:.:.:.:.:.:.:.:.:.:..:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:.:..:.:.:.:.:.:.:.:.:.:.:.:..:.:.:.:.:.:.:.:.:.:.:.:..:.:.:.:.:.:.:.:.:.:.:.:..:.:.:.:.:.:.:.:.:.:.:.:..:.
+```tsx
+import { SparkleCursor, useSparkleCursor } from 'sparklejs/react';
+
+// componente: monta e desmonta com o ciclo de vida
+<SparkleCursor colors={['#95ff77']} density={1.2} />
+
+// hook: devolve o controller pra você soltar faísca onde quiser
+const sparkles = useSparkleCursor({ burstOnClick: false });
+<button onClick={(e) => sparkles.current?.burst(e.clientX, e.clientY)}>plim</button>
+```
+
+`SparkleCursor` é um componente que **não renderiza nada** (`return null`) — pode ficar em qualquer
+lugar da árvore.
+
+## Presets que a doc mostra
+
+- **geocities** — estrelas verdes/amarelas caindo devagar
+- **rave** — rosa/verde/azul subindo (gravidade negativa)
+- **neve** — bolinhas brancas caindo rápido
+- **fogo** — amarelo/laranja subindo
+
+## Desenvolvimento
+
+```bash
+npm install
+npm run test        # vitest + jsdom (7 testes: opções, spawn, density, update, destroy)
+npm run typecheck   # tsc --noEmit
+npm run build       # tsup → dist/ (esm + cjs + d.ts)
+npm run docs        # serve a doc (precisa de servidor estático na raiz)
+```
+
+O `index.html` da raiz é a documentação publicada no GitHub Pages e importa
+`vendor/sparklejs.js` — que é o bundle do `src/`
+(`npx esbuild src/index.ts --bundle --format=esm --minify --outfile=vendor/sparklejs.js`).
+Lembre de regerar depois de mexer no código.
+
+## Roadmap do README antigo
+
+- [x] Sparkling cursor
+- [x] Burst on click
+- [ ] Custom cursor
+- [ ] Hit counter (precisa de backend — a ideia é uma interface `storage` plugável)
+- [ ] Playlist do Spotify
+- [ ] Scrollbar customizada
+- [ ] Objetos se movendo / animações
+
+## Licença
+
+WTFPL — faz o que quiser, como a internet dos anos 90.

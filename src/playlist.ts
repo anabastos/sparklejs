@@ -1,23 +1,23 @@
 /**
- * Playlist do Spotify flutuando na página — sem API key, sem SDK, só o embed.
+ * A floating Spotify playlist — no API key, no SDK, just the official embed.
  * O item "Playlist do Spotify" do roadmap de 1999.
  */
 
 export type PlaylistPosition = 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right';
 
 export interface SpotifyPlaylistOptions {
-  /** Link do Spotify (playlist, álbum ou faixa). */
+  /** Spotify link (playlist, album or track). */
   url: string;
   position?: PlaylistPosition;
   width?: number;
   height?: number;
-  /** Título mostrado na barrinha (default: "playlist"). */
+  /** Title shown on the bar (default: "playlist"). */
   title?: string;
-  /** Começa escondida (default: false). */
+  /** Starts hidden (default: false). */
   hidden?: boolean;
   /** Tema escuro do embed (default: true). */
   dark?: boolean;
-  /** Começa aberta/recolhida pelo usuário? Persistir não é nosso trabalho. */
+  /** Starts open or collapsed? Persisting that is not our job. */
   storageKey?: string;
 }
 
@@ -61,7 +61,7 @@ function corner(position: PlaylistPosition): Partial<CSSStyleDeclaration> {
  *
  * ```ts
  * const music = createSpotifyPlaylist({ url: 'https://open.spotify.com/playlist/…' });
- * // depois: music.destroy()
+ * // later: music.destroy()
  * ```
  */
 export function createSpotifyPlaylist(options: SpotifyPlaylistOptions): SpotifyPlaylist {
@@ -143,7 +143,7 @@ export function createSpotifyPlaylist(options: SpotifyPlaylistOptions): SpotifyP
   function setOpen(open: boolean) {
     body.style.display = open ? 'block' : 'none';
     btn.textContent = open ? '–' : '+';
-    // encolhe o card quando fecha, pra não ficar um retângulo vazio
+    // shrink the card when it closes so it does not leave an empty rectangle
     wrap.style.width = open ? `${width}px` : `${width}px`;
   }
 

@@ -5,12 +5,12 @@ import { createSparkleCursor } from './core.js';
 import type { SparkleController, SparkleOptions } from './types.js';
 
 export interface SparkleCursorProps extends SparkleOptions {
-  /** Atualiza opções sem remontar o efeito quando mudam. */
+  /** Updates options without remounting the effect when they change. */
   enabled?: boolean;
 }
 
 /**
- * Monta o rastro de faíscas e devolve o controller pra você chamar `burst()` quando quiser.
+ * Mounts the sparkle trail and returns the controller so you can call `burst()` whenever.
  *
  * ```tsx
  * const sparkles = useSparkleCursor({ density: 1.2 });
@@ -31,7 +31,7 @@ export function useSparkleCursor(
       instance.destroy();
       controller.current = null;
     };
-    // as opções são sincronizadas no efeito abaixo; aqui só monta/desmonta
+    // options are synced in the effect below; here we only mount/unmount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
 

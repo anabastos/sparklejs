@@ -1,8 +1,8 @@
 /**
- * Contador de visitas de 1999 — mas com storage plugável.
+ * The 1999 visitor counter — with pluggable storage.
  *
  * Sem backend, `localStorage` serve de contador "de mentirinha" (para aquele
- * rodapé fofo). Com backend, passe um `storage` que fale com a sua API.
+ * cute footer). With a backend, pass a `storage` that talks to your API.
  */
 
 export interface CounterStorage {
@@ -13,24 +13,24 @@ export interface CounterStorage {
 export interface HitCounterOptions {
   /** Chave usada nos dois lados (default: `sparklejs:hits`). */
   key?: string;
-  /** `local` (default), `none` (só memória) ou um adaptador seu. */
+  /** `local` (default), `none` (memory only) or your own adapter. */
   storage?: CounterStorage | 'local' | 'none';
-  /** Valor inicial quando a chave está vazia (default: 1336). */
+  /** Starting value when the key is empty (default: 1336). */
   start?: number;
-  /** Incrementa ao criar (default: true). Desligue pra só ler. */
+  /** Increments on create (default: true). Turn it off to only read. */
   increment?: boolean;
-  /** Elemento onde o número é escrito (opcional). */
+  /** Element where the number is written (optional). */
   el?: HTMLElement | null;
-  /** Formata o número (default: 6 dígitos com zero à esquerda). */
+  /** Formats the number (default: 6 digits, zero padded). */
   format?: (count: number) => string;
 }
 
 export interface HitCounter {
   /** Último valor conhecido. */
   readonly count: number;
-  /** Escreve o número no elemento e devolve o contador. */
+  /** Writes the number into the element and returns the counter. */
   mount(el: HTMLElement | null): number;
-  /** Relê do storage (útil depois de um POST no seu backend). */
+  /** Re-reads from storage (useful after a POST to your backend). */
   refresh(): Promise<number>;
   destroy(): void;
 }
@@ -50,7 +50,7 @@ function memoryStorage(): CounterStorage {
 function localAdapter(): CounterStorage | null {
   try {
     if (typeof localStorage === 'undefined') return null;
-    localStorage.getItem(DEFAULT_KEY); // pode lançar em modo privado
+    localStorage.getItem(DEFAULT_KEY); // may throw in private mode
     return {
       get: (key) => localStorage.getItem(key),
       set: (key, value) => localStorage.setItem(key, String(value)),
@@ -69,7 +69,7 @@ function padSix(count: number): string {
  *
  * ```ts
  * const hits = createHitCounter({ el: document.getElementById('hits') });
- * // rodapé: "você é o visitante número 001337"
+ * // footer: "you are visitor number 001337"
  * ```
  */
 export function createHitCounter(options: HitCounterOptions = {}): HitCounter {
@@ -101,7 +101,7 @@ export function createHitCounter(options: HitCounterOptions = {}): HitCounter {
   }
 
   if (options.increment !== false) {
-    // fire-and-forget: não bloqueia a página
+    // fire-and-forget: never blocks the page
     void (async () => {
       try {
         await load();
@@ -109,7 +109,7 @@ export function createHitCounter(options: HitCounterOptions = {}): HitCounter {
         await save();
         paint();
       } catch {
-        /* storage quebrado não pode derrubar o site */
+        /* broken storage must not take the site down */
       }
     })();
   } else {

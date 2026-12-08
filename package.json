@@ -1,6 +1,6 @@
 {
   "name": "sparklejs",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "90s web effects for the modern web — sparkle cursor, glow modes, falling-dot trail, page-wide click bursts, ambient animations, themed scrollbars, dotted borders, blinking text, marquee signs, 88x31 badges and WordArt. Vanilla and React, zero dependencies",
   "type": "module",
   "license": "WTFPL",
@@ -60,13 +60,13 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.0.2",
-    "jsdom": "^25.0.1",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tsup": "^8.3.5",
-    "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

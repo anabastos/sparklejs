@@ -38,6 +38,46 @@ export const App = () => <SparkleCursor density={1.4} gravity={90} />;
 
 ---
 
+## What it looks like
+
+Every panel of the [docs page](https://anabastos.github.io/sparklejs/) is a live demo, so here are prints of it.
+
+![the sparkle.js docs page — dotted borders, WordArt logo, marquee bar and the sparkle trail following the mouse](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/docs-hero.png)
+
+**the trail** — `createSparkleCursor()` over the whole page, with the playground sliders on the left:
+
+![playground: density, size, lifetime, gravity, colors, shapes and presets next to a live sparkle trail](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/playground.png)
+
+**the click burst** — an even ring of 18 sparkles plus the expanding shockwave:
+
+![click burst: a green shockwave circle growing from the click point with colorful particles in a ring](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/click-burst.png)
+
+**a custom cursor** — star shape with `glow: { mode: 'aurora' }`:
+
+![a glowing pink star cursor with colored ghost copies drifting around it](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/cursor-glow.png)
+
+**`createRetro()`** — dotted borders, glow, blinking and hover on any element:
+
+![borders panel: a dotted pink box being styled live, with the equivalent JS object in a code block](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/retro-borders.png)
+
+**`createSign()`** — the marquee, one color per word:
+
+![a dark marquee sign with glowing pink, green and blue words scrolling past](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/marquee-signs.png)
+
+**`createBadge()`** — 88×31 buttons and the eternal under construction sign, all inline SVG:
+
+![badge gallery: under construction, best viewed in 800x600, y2k compliant, made with notepad, webring member, new, email, guestbook, netscape](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/badges.png)
+
+**`createWordArt()`** — you type "sparkle", it hands back an SVG with a fire effect, candy fill and glow:
+
+![word art editor: text input "sparkle", effect fire, fill candy, and the resulting sparkly SVG on the right](https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/word-art.png)
+
+**on a phone** (390 px) — the same page, no horizontal scroll:
+
+<img src="https://raw.githubusercontent.com/anabastos/sparklejs/master/screenshots/mobile.png" alt="the docs page on a 390 px viewport: nav chips wrapped into rows, then the hero and the intro" width="390" />
+
+---
+
 ## What's in the box
 
 | | what it gives you |

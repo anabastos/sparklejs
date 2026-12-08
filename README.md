@@ -32,7 +32,7 @@ import { SparkleCursor } from 'sparklejs/react';
 export const App = () => <SparkleCursor density={1.4} gravity={90} />;
 ```
 
-**Zero runtime dependencies · ~13.8 kb gzipped · vanilla + React · mobile friendly · SSR safe · WTFPL.**
+**Zero runtime dependencies · ~16 kb gzipped · vanilla + React · mobile friendly · SSR safe · WTFPL.**
 
 ---
 
@@ -40,8 +40,8 @@ export const App = () => <SparkleCursor density={1.4} gravity={90} />;
 
 | | what it gives you |
 |---|---|
-| **`createSparkleCursor()`** | canvas particle trail, click explosion, custom cursor, themed scrollbar, `burstOn()` for any element |
-| **`createSparkleAmbient()`** | sparkles floating on their own — hearts, snow, stars, confetti |
+| **`createSparkleCursor()`** | canvas particle trail, page-wide click burst, custom cursor with 9 shapes and 8 glow modes, falling-dot trail, themed scrollbar, `burstOn()` for any element |
+| **`createSparkleAmbient()`** | background sparkles with 4 movement modes — hearts, snow, stars, confetti, bubbles, sakura, fireflies, balloons, rain |
 | **`createRetro()`** | dotted/dashed/double borders, glow presets, blinking and other animations, glowing hover states — on any element |
 | **`createSign()`** | the marquee: scrolling text, a word carousel or a word spinning on its axis |
 | **`createBadge()`** | classic 88×31 buttons and the eternal **under construction** sign, generated as inline SVG |
@@ -63,7 +63,8 @@ const sparkles = createSparkleCursor({
   shapes: ['star', 'dot', 'cross'],
   density: 1.2,          // 0.4 = a sparkle every 10th movement
   gravity: 90,           // negative rises
-  cursor: { shape: 'heart', size: 9, glow: true },
+  cursor: { shape: 'heart', size: 9, glow: { mode: 'aurora' } },
+  burstSpread: 'page',   // clicks cross the whole viewport
   scrollbar: { width: 12, thumb: '#ff5c8a' },
 });
 ```
@@ -72,7 +73,7 @@ const sparkles = createSparkleCursor({
 |---|---|---|
 | `target` | `document` | element that listens to the pointer |
 | `colors` | 5 colors | palette, picked per particle |
-| `shapes` | `star, dot, cross` | `star`, `heart`, `snow`, `dot`, `cross` |
+| `shapes` | `star, dot, cross` | `star`, `dot`, `cross`, `heart`, `snow`, `plus`, `flower`, `bubble`, `butterfly` |
 | `density` | `1` | particles per pointer movement (fractions allowed) |
 | `size` | `[2, 5]` | size in px, `[min, max]` |
 | `lifetime` | `[500, 1100]` | life in ms |
@@ -81,13 +82,112 @@ const sparkles = createSparkleCursor({
 | `friction` | `0.86` | drag, 0–1 |
 | `burstOnClick` | `true` | explode on click/tap |
 | `burstCount` | `14` | particles per click |
+| `burstSpread` | `360` | burst radius in px, or `'page'` for the whole viewport |
+| `burstDuration` | `1100` | burst life in ms |
+| `burstRing` | `true` | particles leave in an even ring instead of random angles |
+| `burstShockwave` | `true` | draws the expanding circle |
 | `zIndex` | `2147483000` | canvas stacking |
 | `respectReducedMotion` | `true` | with reduced motion, only clicks sparkle |
-| `cursor` | `false` | `true` or `{ shape, size, color, glow }` |
-| `scrollbar` | `false` | `true` or `{ thumb, thumbHover, track, width }` |
+| `cursor` | `false` | `true` or `{ shape, size, color, spin, glow, trail }` |
+| `scrollbar` | `false` | `true` or `{ thumb, thumbHover, thumb2, track, trackBorder, width, radius, style, buttons, selector }` |
 | `onSpawn` | — | callback per particle (debug) |
 
-Controller: `burst(x?, y?, count?)`, `update(options)`, `start()`, `stop()`, `destroy()`, `burstOn(target, { count })`, `particleCount`, `canvas`.
+Controller: `burst(x?, y?, count?, options?)`, `update(options)`, `start()`, `stop()`, `destroy()`, `burstOn(target, options)`, `particleCount`, `canvas`, `options`.
+
+### Cursor shapes and glow
+
+```ts
+createSparkleCursor({
+  colors: ['#ff5c8a', '#95ff77', '#5ce1ff'],
+  cursor: {
+    shape: 'plus',        // star | heart | snow | dot | cross | plus | flower | bubble | butterfly
+    size: 7,              // px
+    color: '#ff5c8a',     // defaults to colors[0]
+    spin: true,           // slow rotation for star/snow/flower
+    glow: {
+      mode: 'orbit',      // off | soft | neon | pulse | rainbow | aurora | orbit | halo
+      color: '#ff5c8a',   // base halo color
+      blur: 26,           // px
+      colors: ['#ff5c8a', '#95ff77', '#5ce1ff'], // aurora/orbit
+      speed: 1.6,         // seconds per pulse/rainbow cycle
+    },
+  },
+});
+```
+
+| glow mode | what it does |
+|---|---|
+| `soft` | plain blur halo (the default) |
+| `neon` | large blur plus a white core |
+| `pulse` | breathing blur, speed-controlled |
+| `rainbow` | hue cycles through the rainbow |
+| `aurora` | three colored ghost copies drifting around the shape |
+| `orbit` | three little dots orbiting the pointer |
+| `halo` | a glowing ring around the shape |
+| `off` | no halo (`glow: false` also works) |
+
+### Falling dots (the anabastos.me / Tinkerbell look)
+
+The classic `mouse.js` trick: a plus-shaped cursor that keeps dropping dots — even while the mouse rests.
+
+```ts
+createSparkleCursor({
+  cursor: {
+    shape: 'plus',
+    size: 6,
+    color: '#6b6f6e',
+    glow: false,
+    trail: {
+      mode: 'fall',          // fall | rise | orbit | fade | off
+      rate: 16,              // dots per second
+      size: [1, 3],          // [min, max] px
+      colors: ['#6b6f6e'],
+      speed: [20, 70],       // px/s
+      lifetime: [600, 1400], // ms
+    },
+  },
+});
+```
+
+`trail: true` is shorthand for `'fall'`. Dots keep spawning on an idle pointer, shrink as they die, and are capped at 240 so nothing melts.
+
+### Click burst that actually reaches the page
+
+```ts
+const sparkles = createSparkleCursor({
+  burstCount: 24,
+  burstSpread: 'page',   // px or 'page'
+  burstDuration: 1200,
+  burstRing: true,
+  burstShockwave: true,
+});
+
+// one-off burst with its own settings
+sparkles.burst(320, 240, 40, { spread: 900, duration: 1600 });
+```
+
+`burstSpread` is the radius the particles travel from the click point; `'page'` derives it from the viewport diagonal. The burst keeps firing after idle time (the loop sleeps without detaching the listeners).
+
+### Themed scrollbar
+
+```ts
+createSparkleCursor({
+  scrollbar: {
+    thumb: '#ff5c8a',
+    thumbHover: '#95ff77',
+    thumb2: '#ffd1e6',    // gradient / neon second color
+    track: '#fff0f6',
+    trackBorder: '#ffb3d1',
+    width: 12,
+    radius: 999,
+    style: 'gradient',    // solid | gradient | neon | dotted
+    buttons: false,
+    selector: 'html',     // any scrollable element
+  },
+});
+```
+
+Firefox honors colors and width; radius, gradients and glow are Chromium/Safari-only.
 
 ### Sparkle on any button
 
@@ -97,11 +197,45 @@ Controller: `burst(x?, y?, count?)`, `update(options)`, `start()`, `stop()`, `de
 const sparkles = createSparkleCursor();
 
 sparkles.burstOn(document.querySelector('#save'), { count: 20 }); // one button
-const off = sparkles.burstOn('button, a', { count: 12 });          // every button and link
+const off = sparkles.burstOn('button, a', { count: 12, spread: 'page' }); // every button and link
 off();                                                            // turn it off
 ```
 
 Accepts `Element`, array, `NodeList`, `HTMLCollection` or a CSS selector. Keyboard activation (no coordinates) uses the element center; clicks are marked so the global `burstOnClick` does not fire twice.
+
+---
+
+## Ambient animations
+
+```ts
+import { createSparkleAmbient } from 'sparklejs';
+
+const ambient = createSparkleAmbient({
+  shapes: ['flower'],
+  colors: ['#ffb3d1', '#ffd1e0', '#ff8fb0'],
+  mode: 'fall',        // fall | rise | drift | swirl
+  count: 28,
+  speed: [12, 32],     // px/s
+  size: [3, 7],        // px
+  opacity: 0.8,
+  wobble: 20,          // sideways sway in px
+});
+```
+
+| option | default | what it does |
+|---|---|---|
+| `mode` | `'rise'` | `rise`, `fall`, `drift` (sideways), `swirl` |
+| `shapes` | `star, dot, cross` | any cursor shape |
+| `colors` | 5 colors | palette |
+| `count` | `28` | particles on screen |
+| `speed` | `[8, 26]` | px/s |
+| `size` | `[2, 5]` | px |
+| `opacity` | `0.55` | 0–1 |
+| `wobble` | `14` | sideways sway in px (0 = straight) |
+| `zIndex` | `0` | canvas stacking |
+| `respectReducedMotion` | `true` | does not animate when the user asked for less motion |
+
+Controller: `start()`, `stop()`, `update(options)`, `destroy()`, `particleCount`.
 
 ---
 
@@ -243,7 +377,7 @@ createSpotifyPlaylist({ url: 'https://open.spotify.com/playlist/…', position: 
 
 The classic ("Tinkerbell magic sparkle" by mf2fm) creates **120 divs** and moves each one on a `setInterval`. It works, but: 120 DOM nodes, no physics, no respect for `prefers-reduced-motion`, and it drains phone batteries.
 
-Here: **one canvas**, particles with real velocity/gravity/friction, a loop that sleeps, a 400-particle ceiling, `devicePixelRatio` capped at 2.5 — and full cleanup on `destroy()`.
+Here: **one canvas**, particles with real velocity/gravity/friction, a loop that sleeps without detaching its listeners, a 900-particle ceiling (240 trail dots), `devicePixelRatio` capped at 2.5 — and full cleanup on `destroy()`.
 
 ---
 

@@ -5,10 +5,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>✦ sparkle.js ✦ the cutest lib on the internet ✦</title>
-  <meta name="description" content="Sparkle.js: a canvas cursor trail, 90s borders and glow, blinking text, marquee signs, 88×31 badges and WordArt headings. Zero dependencies, works on any site, React included." />
+  <meta name="description" content="Sparkle.js: canvas cursor trails, falling-dot cursors, glow modes, click bursts, ambient animations, themed scrollbars, Spotify playlists, 90s borders, blinking text, marquees, badges and WordArt. Zero dependencies, React included." />
   <meta name="theme-color" content="#ffd9e8" />
   <meta property="og:title" content="✦ sparkle.js ✦ the cutest lib on the internet ✦" />
-  <meta property="og:description" content="Sparkle trail, dotted borders, neon glow, blinking text, marquees, 88×31 badges and WordArt — the 90s web, done right." />
+  <meta property="og:description" content="Sparkle trail, falling dots, glow modes, bursts, ambient sparkles, themed scrollbars, marquees, badges and WordArt — the 90s web, done right." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="logo.gif" />
   <style>
@@ -37,35 +37,113 @@
       padding: 0 0 60px;
     }
 
-    .page {
-      max-width: 880px;
-      margin: 18px auto 0;
-      padding: 26px 22px 10px;
-      /* the original pink dotted border — 10px, like the 2019 index.html */
-      border: 10px dotted pink;
-      border-radius: 6px;
-      background: #ffffff;
-    }
-
-    @media (max-width: 640px) {
-      .page { margin: 8px 8px 0; padding: 18px 12px 6px; border-width: 6px; }
-    }
-
     .ticker {
       overflow: hidden;
       white-space: nowrap;
       border-top: 2px dashed #ffb3d1;
       border-bottom: 2px dashed #ffb3d1;
       background: #fff;
-      margin: 0 0 18px;
+      margin: 0;
       font-size: 12px;
       letter-spacing: .12em;
       text-transform: uppercase;
       color: var(--pink);
       padding: 6px 0;
     }
-    .ticker span { display: inline-block; padding-left: 100%; animation: marquee 26s linear infinite; }
+    .ticker span { display: inline-block; padding-left: 100%; animation: marquee 30s linear infinite; }
     @keyframes marquee { to { transform: translateX(-100%); } }
+
+    /* ---------- layout: dotted sidebar + page ---------- */
+    .layout {
+      max-width: 1180px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;   /* lets the sticky sidebar travel down the page */
+    }
+
+    .side-inner {
+      position: sticky;
+      top: 12px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+      padding: 12px 14px 12px 10px;
+      background: #fffafd;
+      border-radius: 12px 0 0 12px;
+      box-shadow: 4px 4px 0 #ffd0e2;
+      border-right: 4px dotted #ff8ab5;   /* the dotted separation */
+    }
+
+    .side-logo img {
+      width: 150px;
+      max-width: 100%;
+      image-rendering: pixelated;
+      display: block;
+      margin: 0 auto 6px;
+      filter: drop-shadow(0 3px 0 #ffb3d1);
+    }
+
+    .side-title {
+      margin: 8px 0 6px;
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--pink);
+      text-align: center;
+    }
+
+    .toc { display: grid; gap: 1px; font-size: 13px; }
+    .toc a {
+      display: block;
+      color: var(--purple);
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border-left: 3px solid transparent;
+    }
+    .toc a:hover { background: #fff0f6; color: var(--pink); }
+    .toc a.active {
+      background: #ffe9f2;
+      color: var(--pink);
+      border-left-color: var(--pink);
+      font-weight: bold;
+    }
+    .toc-group {
+      margin: 10px 0 2px;
+      padding: 0 8px;
+      font-size: 9.5px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #b48ab8;
+    }
+
+    .side-foot {
+      margin: 14px 0 4px;
+      font-size: 10.5px;
+      color: #b48ab8;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .side-inner { position: static; max-height: none; border-right: 0; border-bottom: 4px dotted pink; padding: 0 0 10px; }
+      .side-logo, .side-title { display: none; }
+      .toc { display: flex; flex-wrap: wrap; gap: 6px; }
+      .toc a { border: 2px dotted #ffb3d1; border-radius: 999px; padding: 3px 9px; font-size: 12px; }
+      .toc a.active { border-color: var(--pink); }
+      .toc-group { display: none; }
+    }
+
+    .page {
+      min-width: 0;
+      padding: 24px 22px 10px;
+      border: 10px dotted pink;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    @media (max-width: 640px) { .page { padding: 18px 12px 6px; border-width: 6px; } }
 
     header { text-align: center; margin-bottom: 16px; }
 
@@ -116,6 +194,7 @@
       padding: 16px 18px;
       margin: 22px 0;
       box-shadow: 6px 6px 0 #ffd0e2;
+      scroll-margin-top: 14px;
     }
 
     .panel.dotted { border: 6px dotted #ff8ab5; }
@@ -123,7 +202,7 @@
     h2 {
       font-size: 20px;
       color: var(--pink);
-      margin: 0 0 10px;
+      margin: 0 0 4px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -131,6 +210,9 @@
     }
     h2::before { content: '✦'; color: var(--yellow); text-shadow: 1px 1px 0 var(--pink); }
     h2::after { content: '✦'; color: #ffb3d1; }
+    h2 code { font-size: 15px; background: #fff0f6; }
+
+    .lead { margin: 0 0 10px; font-size: 12.5px; color: #9b7f9f; }
 
     h3 { font-size: 15px; color: var(--purple); margin: 16px 0 6px; }
 
@@ -157,8 +239,8 @@
     pre .s { color: #0b7a3e; }
     pre .c { color: #9b7f9f; }
 
-    .play { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 700px) { .play { grid-template-columns: 1fr; } }
+    .play { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 760px) { .play { grid-template-columns: 1fr; } }
 
     .controls { display: grid; gap: 10px; }
 
@@ -174,6 +256,12 @@
       border: 2px solid #ffb3d1; border-radius: 8px; padding: 5px 8px; background: #fff;
       max-width: 100%;
     }
+    input[type="color"] {
+      width: 46px;
+      height: 32px;
+      padding: 2px;
+      cursor: pointer;
+    }
     input[type="text"] { width: 100%; }
     select { width: 100%; }
 
@@ -184,7 +272,7 @@
     }
     .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--pink); }
 
-    .shapes, .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .shapes, .presets, .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 
     button {
       font-family: inherit;
@@ -206,14 +294,26 @@
       border: 4px dashed #ffb3d1;
       border-radius: 12px;
       background: #fff;
-      min-height: 240px;
       display: grid;
       place-items: center;
       text-align: center;
-      padding: 18px;
+      padding: 14px;
       color: var(--purple);
       font-size: 13px;
       background-image: radial-gradient(circle at 70% 30%, #fff0f6 0 30%, transparent 31%);
+    }
+
+    .stage.tiny { min-height: 88px; padding: 10px; font-size: 12px; }
+
+    .hint {
+      display: block;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 2px dashed #ffb3d1;
+      border-radius: 8px;
+      background: #fff6fa;
+      font-size: 12px;
+      color: var(--purple);
     }
 
     .demo-box {
@@ -224,7 +324,6 @@
       font-size: 15px;
       background: #fff;
       color: var(--purple);
-      margin: 10px 0;
       transition: box-shadow .2s, border-color .2s, transform .2s;
     }
 
@@ -232,7 +331,7 @@
       display: grid;
       gap: 12px;
       align-content: start;
-      min-height: 200px;
+      min-height: 150px;
       padding: 10px;
       border: 3px dashed #ffb3d1;
       border-radius: 12px;
@@ -246,11 +345,10 @@
     .wordart-stage {
       display: grid;
       place-items: center;
-      min-height: 220px;
+      min-height: 200px;
       padding: 12px;
       border-radius: 12px;
-      background:
-        repeating-linear-gradient(45deg, #fff6fa 0 12px, #ffeef6 12px 24px);
+      background: repeating-linear-gradient(45deg, #fff6fa 0 12px, #ffeef6 12px 24px);
       overflow-x: auto;
     }
     .wordart-stage svg { max-width: 100%; height: auto; }
@@ -259,7 +357,7 @@
     th, td { border: 1px solid #ffd0e2; padding: 7px 9px; text-align: left; vertical-align: top; }
     th { background: #ffe9f2; color: var(--purple); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
     td code { background: transparent; color: var(--pink); }
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; margin-bottom: 8px; }
 
     ul { margin: 0 0 10px; padding-left: 20px; font-size: 14px; }
     li { margin-bottom: 4px; }
@@ -276,6 +374,20 @@
       font-size: 13px;
     }
 
+    /* the scrollbar preview needs a real overflow */
+    .scroll-preview {
+      height: 190px;
+      overflow-y: scroll;
+      overflow-x: hidden;
+      border: 3px dashed #ffb3d1;
+      border-radius: 10px;
+      background: #fffafd;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--purple);
+    }
+    .scroll-preview p { margin: 0 0 8px; font-size: 12.5px; }
+
     footer { text-align: center; font-size: 12px; color: var(--purple); margin-top: 26px; }
     footer .hearts { color: var(--pink); font-size: 16px; letter-spacing: .2em; }
     .webring { margin-top: 10px; font-size: 11.5px; color: #9b7f9f; }
@@ -288,44 +400,79 @@
 </head>
 
 <body>
-  <div class="ticker"><span>✦ welcome to my site ✦ best viewed at 800×600 ✦ sparkle.js v1 ✦ move your mouse for magic ✦ guestbook coming soon ✦</span></div>
+  <div class="ticker"><span>✦ welcome to my site ✦ best viewed at 800×600 ✦ sparkle.js v1.2 ✦ move your mouse for magic ✦ now with falling dots, glow modes and a page-wide burst ✦</span></div>
 
-  <div class="page">
-    <header>
-      <img src="logo.gif" alt="sparkle.js logo" />
-      <p class="title-tag">~ the cutest lib on the internet ~</p>
-      <p class="subtitle">cursor sparkles like 1999 — but on canvas, with no dependencies</p>
-      <div class="badges">
-        <span>zero dependencies</span>
-        <span>~9 kb</span>
-        <span>vanilla + react</span>
-        <span>mobile friendly</span>
-        <span>WTFPL</span>
+  <div class="layout">
+    <aside class="side">
+      <div class="side-inner">
+        <a class="side-logo" href="#top"><img src="logo.gif" alt="sparkle.js logo" /></a>
+        <p class="side-title">contents ✦</p>
+        <nav class="toc" id="toc" aria-label="docs sections">
+          <p class="toc-group">getting started</p>
+          <a href="#install">install</a>
+          <a href="#playground">playground</a>
+          <p class="toc-group">sparkle cursor</p>
+          <a href="#cursor">cursor shapes</a>
+          <a href="#cursor-glow">cursor glow</a>
+          <a href="#cursor-trail">falling dots</a>
+          <a href="#burst">click burst</a>
+          <p class="toc-group">cute extras</p>
+          <a href="#animations">animations</a>
+          <a href="#scrollbar">scrollbar</a>
+          <a href="#playlist">playlist</a>
+          <p class="toc-group">retro styling</p>
+          <a href="#borders">borders</a>
+          <a href="#glow">glow</a>
+          <a href="#blink">blink &amp; co</a>
+          <a href="#hover">hover</a>
+          <p class="toc-group">widgets</p>
+          <a href="#signs">signs</a>
+          <a href="#badges">badges</a>
+          <a href="#wordart">word art</a>
+          <a href="#counter">hit counter</a>
+          <p class="toc-group">reference</p>
+          <a href="#options">all options</a>
+          <a href="#browsers">browsers</a>
+        </nav>
+        <p class="side-foot">WTFPL · zero dependencies</p>
       </div>
-      <span class="construction">🚧 under construction (always) 🚧</span>
-    </header>
+    </aside>
 
-    <div class="panel dotted">
-      <h2>hi, i'm sparkle.js</h2>
-      <p>
-        Remember the little trail of stars that followed the mouse on every GeoCities page? That's me —
-        except done <b>right</b>. One canvas, particles with real physics and a <code>destroy()</code> that
-        leaves no trash in the DOM.
-      </p>
-      <p>
-        No 120 <code>&lt;div&gt;</code>s bouncing around, no battery murder, and it respects people who asked
-        for less motion. Cute outside, serious engineering inside. ✦
-      </p>
-      <p>
-        And because the 90s were more than sparkles: <b>dotted borders</b>, <b>neon glow</b>,
-        <b>blinking text</b>, <b>colorful marquee signs</b>, <b>88×31 badges</b>, the eternal
-        <b>under construction</b> sign and <b>WordArt</b> headings — all from the same tiny package.
-      </p>
-    </div>
+    <main class="page" id="top">
+      <header>
+        <img src="logo.gif" alt="sparkle.js logo" />
+        <p class="title-tag">~ the cutest lib on the internet ~</p>
+        <p class="subtitle">cursor sparkles like 1999 — but on canvas, with no dependencies</p>
+        <div class="badges">
+          <span>zero dependencies</span>
+          <span>~16 kb</span>
+          <span>vanilla + react</span>
+          <span>mobile friendly</span>
+          <span>WTFPL</span>
+        </div>
+        <span class="construction">🚧 under construction (always) 🚧</span>
+      </header>
 
-    <div class="panel">
-      <h2>install</h2>
-      <pre><code><span class="c"># npm</span>
+      <!-- ============================ install ============================ -->
+      <section class="panel dotted" id="install">
+        <h2>hi, i'm sparkle.js</h2>
+        <p>
+          Remember the little trail of stars that followed the mouse on every GeoCities page? That's me —
+          except done <b>right</b>. One canvas, particles with real physics and a <code>destroy()</code> that
+          leaves no trash in the DOM.
+        </p>
+        <p>
+          No 120 <code>&lt;div&gt;</code>s bouncing around, no battery murder, and it respects people who asked
+          for less motion. Cute outside, serious engineering inside. ✦
+        </p>
+        <p>
+          And because the 90s were more than sparkles: <b>cursor shapes</b>, <b>falling dots</b>,
+          <b>glow modes</b>, <b>page-wide bursts</b>, <b>ambient animations</b>, <b>themed scrollbars</b>,
+          <b>Spotify playlists</b>, <b>dotted borders</b>, <b>blinking text</b>, <b>marquee signs</b>,
+          <b>88×31 badges</b>, the eternal <b>under construction</b> sign and <b>WordArt</b> headings —
+          all from the same tiny package.
+        </p>
+        <pre><code><span class="c"># npm</span>
 npm i sparklejs
 
 <span class="c"># or straight in the html, no build step:</span>
@@ -333,357 +480,1265 @@ npm i sparklejs
   import { createSparkleCursor } from 'https://esm.sh/sparklejs'
   createSparkleCursor()
 &lt;/script&gt;</code></pre>
-      <p>Works with any bundler, plain <code>&lt;script type="module"&gt;</code>, React, Vue, Astro, Svelte — and it never touches the DOM until you call it.</p>
-    </div>
+        <p>Works with any bundler, plain <code>&lt;script type="module"&gt;</code>, React, Vue, Astro, Svelte — and it never touches the DOM until you call it.</p>
+      </section>
 
-    <div class="panel">
-      <h2>play with it here ✦</h2>
-      <div class="play">
-        <div class="controls">
-          <div class="row">
-            <label>density <b id="v-density">1.0</b></label>
-            <input id="density" type="range" min="0" max="4" step="0.1" value="1" />
-          </div>
-          <div class="row">
-            <label>size <b id="v-size">2–5 px</b></label>
-            <input id="size" type="range" min="1" max="8" step="0.5" value="3.5" />
-          </div>
-          <div class="row">
-            <label>lifetime <b id="v-life">500–1100 ms</b></label>
-            <input id="life" type="range" min="200" max="2200" step="50" value="800" />
-          </div>
-          <div class="row">
-            <label>gravity <b id="v-grav">90</b></label>
-            <input id="gravity" type="range" min="-200" max="400" step="10" value="90" />
-          </div>
-          <div class="row">
-            <label>colors</label>
-            <div class="swatches" id="swatches"></div>
-          </div>
-          <div class="row">
-            <label>shapes</label>
-            <div class="shapes" id="shapes">
-              <button data-shape="star" aria-pressed="true">star</button>
-              <button data-shape="dot" aria-pressed="true">dot</button>
-              <button data-shape="cross" aria-pressed="true">cross</button>
+      <!-- ============================ playground ============================ -->
+      <section class="panel" id="playground">
+        <h2>playground: the sparkle trail</h2>
+        <p class="lead">every option of <code>createSparkleCursor()</code>, live.</p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>density <b id="v-density">1.0</b></label>
+              <input id="density" type="range" min="0" max="4" step="0.1" value="1" />
             </div>
-          </div>
-          <div class="row">
-            <label>presets</label>
-            <div class="presets" id="presets">
-              <button data-preset="geocities">geocities</button>
-              <button data-preset="rave">rave</button>
-              <button data-preset="snow">snow</button>
-              <button data-preset="fire">fire</button>
+            <div class="row">
+              <label>size <b id="v-size">2.1–4.9 px</b></label>
+              <input id="size" type="range" min="1" max="8" step="0.5" value="3.5" />
             </div>
-          </div>
-          <div class="row">
-            <label>extras <b>new!</b></label>
-            <div class="presets">
-              <button id="t-cursor" aria-pressed="false">custom cursor</button>
-              <button id="t-scroll" aria-pressed="false">cute scrollbar</button>
-              <button id="t-ambient" aria-pressed="false">floating sparkles</button>
-              <button id="t-playlist" aria-pressed="false">playlist ♫</button>
+            <div class="row">
+              <label>lifetime <b id="v-life">480–1040 ms</b></label>
+              <input id="life" type="range" min="200" max="2200" step="50" value="800" />
             </div>
-          </div>
-          <div class="row">
-            <label>cursor</label>
-            <div class="presets" id="cursors">
-              <button data-cursor="star" aria-pressed="true">✦ star</button>
-              <button data-cursor="heart">♥ heart</button>
-              <button data-cursor="snow">❄ snow</button>
-              <button data-cursor="dot">● dot</button>
-              <button data-cursor="cross">✚ cross</button>
+            <div class="row">
+              <label>gravity <b id="v-grav">90</b></label>
+              <input id="gravity" type="range" min="-200" max="400" step="10" value="90" />
             </div>
+            <div class="row">
+              <label>colors</label>
+              <div class="swatches" id="swatches"></div>
+            </div>
+            <div class="row">
+              <label>shapes</label>
+              <div class="shapes" id="shapes">
+                <button data-shape="star" aria-pressed="true">✦ star</button>
+                <button data-shape="dot" aria-pressed="true">● dot</button>
+                <button data-shape="cross" aria-pressed="true">✚ cross</button>
+                <button data-shape="heart">♥ heart</button>
+                <button data-shape="snow">❄ snow</button>
+                <button data-shape="flower">✿ flower</button>
+                <button data-shape="bubble">○ bubble</button>
+                <button data-shape="butterfly">🦋 butterfly</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>presets</label>
+              <div class="presets" id="presets">
+                <button data-preset="geocities">geocities</button>
+                <button data-preset="rave">rave</button>
+                <button data-preset="snow">snow</button>
+                <button data-preset="fire">fire</button>
+              </div>
+            </div>
+            <span class="hint">✦ this whole page is the live stage: move the mouse anywhere and the trail follows. Click for the burst.</span>
+          </div>
+
+          <div class="stage tiny" aria-hidden="true">
+            the stage got smaller ✦<br />
+            <small>the cursor is global — the page is the demo</small>
           </div>
         </div>
 
-        <div class="stage" id="stage">
-          move your mouse here ✦<br />and click for a sparkle explosion
-          <br /><br />
-          <button id="burst">press me ♥</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel dotted">
-      <h2>cute cursors ✦</h2>
-      <p>Swap the pointer for a shape and pick the color. Press to try it right here:</p>
-      <div class="presets" id="cursor-demo">
-        <button data-cursor="star">✦ star</button>
-        <button data-cursor="heart">♥ heart</button>
-        <button data-cursor="snow">❄ snow</button>
-        <button data-cursor="dot">● dot</button>
-        <button data-cursor="cross">✚ cross</button>
-      </div>
-      <pre><code>createSparkleCursor({
-  cursor: { shape: 'heart', size: 9, color: '#ff5c8a', glow: true },
-})</code></pre>
-      <p>Shapes: <code>star</code>, <code>heart</code>, <code>snow</code>, <code>dot</code>, <code>cross</code>.</p>
-      <p class="note">On phones and tablets the system cursor is left alone — there is no pointer to hide.</p>
-    </div>
-
-    <div class="panel">
-      <h2>burst on any button ✨</h2>
-      <p>
-        <code>burstOn()</code> makes <b>any element</b> sparkle on click — independent from the cursor:
-      </p>
-      <pre><code>const sparkles = createSparkleCursor()
-
-<span class="c">// one button</span>
-sparkles.burstOn(document.querySelector('#save'), { count: 20 })
-
-<span class="c">// all of them at once (returns the "off" switch)</span>
-const off = sparkles.burstOn('button, a', { count: 12 })</code></pre>
-      <p>Every button and link on this page sparkles. Try it 👇</p>
-      <div class="presets">
-        <button id="burst-demo">click me ✨</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>cute animations 🎀</h2>
-      <p>Sparkles floating on their own in the background — the "moving objects" of the old web:</p>
-      <div class="presets" id="ambient-demo">
-        <button data-ambient="hearts">♥ falling hearts</button>
-        <button data-ambient="snow">❄ snow</button>
-        <button data-ambient="stars">✦ rising stars</button>
-        <button data-ambient="confetti">🎉 confetti</button>
-        <button data-ambient="off">turn off</button>
-      </div>
-      <pre><code>createSparkleAmbient({
-  shapes: ['heart'],
-  colors: ['#ff5c8a', '#ff8fb0'],
-  count: 30,
-  speed: [6, 20],
-  opacity: 0.65,
-})</code></pre>
-    </div>
-
-    <div class="panel">
-      <h2>borders, glow and blinking 💅</h2>
-      <p>
-        <code>createRetro()</code> styles <b>any element</b>: dotted borders (the classic), dashed, double,
-        groove, ridge, inset, outset — plus glow presets, hover effects and animations like the sacred
-        <code>blink</code>. Everything through CSS variables, everything removable with one call.
-      </p>
-
-      <div class="play">
-        <div class="controls">
-          <div class="row">
-            <label>border</label>
-            <select id="retro-border">
-              <option value="dotted" selected>dotted</option>
-              <option value="dashed">dashed</option>
-              <option value="solid">solid</option>
-              <option value="double">double</option>
-              <option value="groove">groove</option>
-              <option value="ridge">ridge</option>
-              <option value="inset">inset</option>
-              <option value="outset">outset</option>
-              <option value="none">none</option>
-            </select>
-          </div>
-          <div class="row">
-            <label>border width <b id="v-bw">6 px</b></label>
-            <input id="retro-bw" type="range" min="0" max="16" step="1" value="6" />
-          </div>
-          <div class="row">
-            <label>glow</label>
-            <select id="retro-glow">
-              <option value="off">off</option>
-              <option value="soft">soft</option>
-              <option value="neon" selected>neon</option>
-              <option value="hard">hard (offset)</option>
-              <option value="rainbow">rainbow</option>
-            </select>
-          </div>
-          <div class="row">
-            <label>glow strength <b id="v-glow">14 px</b></label>
-            <input id="retro-glowblur" type="range" min="0" max="40" step="1" value="14" />
-          </div>
-          <div class="row">
-            <label>animation</label>
-            <select id="retro-anim">
-              <option value="none">none</option>
-              <option value="blink" selected>blink</option>
-              <option value="flicker">flicker (neon)</option>
-              <option value="pulse">pulse</option>
-              <option value="rainbow">rainbow</option>
-              <option value="shake">shake</option>
-              <option value="bounce">bounce</option>
-              <option value="float">float</option>
-              <option value="spin">spin</option>
-            </select>
-          </div>
-          <div class="row">
-            <label>hover</label>
-            <div class="presets">
-              <button id="h-glow" aria-pressed="true">glow</button>
-              <button id="h-lift" aria-pressed="true">lift</button>
-              <button id="h-scale" aria-pressed="false">scale</button>
-              <button id="h-rainbow" aria-pressed="false">rainbow</button>
-              <button id="h-jiggle" aria-pressed="false">jiggle</button>
-            </div>
-          </div>
-          <div class="row">
-            <label>colors</label>
-            <div class="badge-gallery">
-              <input id="retro-color" type="color" value="#ff5c8a" aria-label="border color" />
-              <input id="retro-glowcolor" type="color" value="#95ff77" aria-label="glow color" />
-            </div>
-          </div>
-        </div>
-
-        <div class="demo-stage">
-          <div class="demo-box" id="retro-demo">
-            hover me ✦<br /><small>this box is being styled live</small>
-          </div>
-          <pre id="retro-code" style="margin:0"></pre>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel dotted">
-      <h2>colorful signs 🎡</h2>
-      <p>
-        <code>createSign()</code> does the thing the <code>&lt;marquee&gt;</code> tag used to do, but smooth:
-        a word that scrolls forever, a carousel of words, or a WordArt word spinning on its axis.
-      </p>
-      <div class="demo-stage" id="sign-stage"></div>
-      <div class="controls" style="margin-top:10px">
-        <div class="row">
-          <label>text (comma separated)</label>
-          <input id="sign-text" type="text" value="✦ welcome to my site ✦, best viewed at 800×600, sign my guestbook!" />
-        </div>
-        <div class="row">
-          <label>mode</label>
-          <div class="presets" id="sign-modes">
-            <button data-mode="scroll" aria-pressed="true">scroll</button>
-            <button data-mode="swap">word carousel</button>
-            <button data-mode="spin">spin</button>
-          </div>
-        </div>
-      </div>
-      <pre><code>createSign({ text: ['✦ welcome ✦', 'sign my guestbook'], mode: 'swap' })</code></pre>
-    </div>
-
-    <div class="panel">
-      <h2>88×31 badges and the eternal "under construction" 🚧</h2>
-      <p>
-        Badges are generated as inline SVG (no dead GeoCities mirror, no 404 GIF), and you can pass your own
-        <code>image</code> when you have the original GIF.
-      </p>
-      <div class="badge-gallery" id="badge-gallery"></div>
-      <pre><code>createBadge({ kind: 'under-construction', animation: 'blink' })
-createBadge({ kind: 'best-viewed' })
-createBadge({ kind: 'new', image: 'new.gif', href: 'https://my.site' })</code></pre>
-      <p>Kinds: <code>under-construction</code>, <code>best-viewed</code>, <code>y2k</code>, <code>notepad</code>,
-        <code>webring</code>, <code>new</code>, <code>email</code>, <code>guestbook</code>, <code>netscape</code>.</p>
-    </div>
-
-    <div class="panel">
-      <h2>word art: sparkly SVG letters ✨</h2>
-      <p>
-        Type the word normally — <code>text: 'FOGO'</code> — pick a font, an effect (fire, ice, glitter, neon,
-        arc, wave, pixel…), the colors and how much it glows. The output is a real <code>&lt;svg&gt;</code>:
-        inline it, download it, use it as a logo.
-      </p>
-      <div class="play">
-        <div class="controls">
-          <div class="row">
-            <label>word</label>
-            <input id="wa-text" type="text" value="sparkle.js" maxlength="24" />
-          </div>
-          <div class="row">
-            <label>font</label>
-            <select id="wa-font"></select>
-          </div>
-          <div class="row">
-            <label>effect</label>
-            <select id="wa-effect">
-              <option value="none">none</option>
-              <option value="fire" selected>fire 🔥</option>
-              <option value="ice">ice ❄</option>
-              <option value="glitter">glitter ✨</option>
-              <option value="neon">neon</option>
-              <option value="arc">arc</option>
-              <option value="wave">wave</option>
-              <option value="pixel">pixel</option>
-              <option value="shadow">shadow</option>
-              <option value="outline">outline</option>
-              <option value="emboss">emboss</option>
-            </select>
-          </div>
-          <div class="row">
-            <label>fill</label>
-            <select id="wa-fill">
-              <option value="candy" selected>candy</option>
-              <option value="rainbow">rainbow</option>
-              <option value="fire">fire</option>
-              <option value="ice">ice</option>
-              <option value="chrome">chrome</option>
-              <option value="gold">gold</option>
-              <option value="neon">neon</option>
-              <option value="solid">solid color</option>
-            </select>
-          </div>
-          <div class="row">
-            <label>glow <b id="v-waglow">18</b></label>
-            <input id="wa-glow" type="range" min="0" max="40" step="1" value="18" />
-          </div>
-          <div class="row">
-            <label>size <b id="v-wasize">64 px</b></label>
-            <input id="wa-size" type="range" min="24" max="140" step="2" value="64" />
-          </div>
-          <div class="row">
-            <label>animation</label>
-            <select id="wa-anim">
-              <option value="none">none</option>
-              <option value="twinkle">twinkle</option>
-              <option value="flicker">flicker</option>
-              <option value="bob">bob</option>
-              <option value="hue">hue cycle</option>
-            </select>
-          </div>
-          <div class="row">
-            <label>color</label>
-            <div class="badge-gallery">
-              <input id="wa-color" type="color" value="#ff5c8a" aria-label="main color" />
-              <input id="wa-glowcolor" type="color" value="#ff7a1a" aria-label="glow color" />
-            </div>
-          </div>
-          <div class="presets">
-            <button id="wa-download">download .svg ⬇</button>
-            <button id="wa-fire">🔥 fire preset</button>
-            <button id="wa-candy">🍬 candy preset</button>
-          </div>
-        </div>
-
-        <div class="wordart-stage" id="wa-stage"></div>
-      </div>
-      <pre id="wa-code" style="margin-top:10px"></pre>
-    </div>
-
-    <div class="panel">
-      <h2>how to use (vanilla)</h2>
-      <pre><code>import { createSparkleCursor } from 'sparklejs'
-
-const sparkles = createSparkleCursor({
+        <h3>example</h3>
+        <pre><code>const sparkles = createSparkleCursor({
   colors: ['#ff5c8a', '#95ff77'],
-  shapes: ['star', 'dot'],
-  density: 1.2,
-  gravity: 90,
+  shapes: ['star', 'dot', 'heart'],
+  density: 1.2,          <span class="c">// particles per pointer move (0.4 = 40%)</span>
+  size: [2, 5],          <span class="c">// [min, max] px</span>
+  lifetime: [500, 1100], <span class="c">// [min, max] ms</span>
+  speed: [12, 55],       <span class="c">// [min, max] px/s</span>
+  gravity: 90,           <span class="c">// negative floats up</span>
+  friction: 0.86,        <span class="c">// 0 = none, 1 = stops instantly</span>
+})</code></pre>
+
+        <h3>options</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>target</code></td><td><code>document</code></td><td>element/document that listens to the pointer</td></tr>
+              <tr><td><code>colors</code></td><td>5 colors</td><td>palette, one per particle</td></tr>
+              <tr><td><code>shapes</code></td><td>star, dot, cross</td><td>any of <code>star</code>, <code>dot</code>, <code>cross</code>, <code>heart</code>, <code>snow</code>, <code>plus</code>, <code>flower</code>, <code>bubble</code>, <code>butterfly</code></td></tr>
+              <tr><td><code>density</code></td><td><code>1</code></td><td>sparkles per movement event (fractions work)</td></tr>
+              <tr><td><code>size</code></td><td><code>[2, 5]</code></td><td>size range in px</td></tr>
+              <tr><td><code>lifetime</code></td><td><code>[500, 1100]</code></td><td>life range in ms</td></tr>
+              <tr><td><code>speed</code></td><td><code>[12, 55]</code></td><td>initial speed in px/s</td></tr>
+              <tr><td><code>gravity</code></td><td><code>90</code></td><td>acceleration in px/s² (negative rises)</td></tr>
+              <tr><td><code>friction</code></td><td><code>0.86</code></td><td>air drag, 0–1</td></tr>
+              <tr><td><code>zIndex</code></td><td><code>2147483000</code></td><td>canvas stacking order</td></tr>
+              <tr><td><code>burstOnClick</code></td><td><code>true</code></td><td>explodes on every click/tap</td></tr>
+              <tr><td><code>burstCount</code></td><td><code>14</code></td><td>sparkles per click</td></tr>
+              <tr><td><code>burstSpread</code></td><td><code>360</code></td><td>how far the burst reaches: px or <code>'page'</code></td></tr>
+              <tr><td><code>burstDuration</code></td><td><code>1100</code></td><td>how long the burst lives, in ms</td></tr>
+              <tr><td><code>burstRing</code></td><td><code>true</code></td><td>particles leave in an even ring instead of random angles</td></tr>
+              <tr><td><code>burstShockwave</code></td><td><code>true</code></td><td>draws the expanding ring</td></tr>
+              <tr><td><code>respectReducedMotion</code></td><td><code>true</code></td><td>with reduced motion, only clicks sparkle</td></tr>
+              <tr><td><code>cursor</code></td><td><code>false</code></td><td>replaces the pointer — see <a href="#cursor">cursor shapes</a></td></tr>
+              <tr><td><code>scrollbar</code></td><td><code>false</code></td><td>paints the scrollbar — see <a href="#scrollbar">scrollbar</a></td></tr>
+              <tr><td><code>onSpawn</code></td><td>—</td><td><code>(particle) =&gt; void</code>, called for every new particle</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Methods: <code>start()</code>, <code>stop()</code>, <code>update(partial)</code>, <code>burst(x, y, count, options)</code>, <code>burstOn(selector, options)</code>, <code>destroy()</code>, plus the read-only <code>canvas</code>, <code>particleCount</code> and <code>options</code>.</p>
+      </section>
+
+      <!-- ============================ cursor ============================ -->
+      <section class="panel" id="cursor">
+        <h2>cursor shapes</h2>
+        <p class="lead"><code>cursor: { shape, size, color, spin, glow, trail }</code></p>
+        <p>
+          Swaps the system pointer for a shape drawn on the same canvas. On phones and tablets the system cursor is
+          left alone (there is no pointer to hide).
+        </p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>cursor</label>
+              <div class="presets">
+                <button id="cursor-on" aria-pressed="false">custom cursor: off</button>
+                <button id="cursor-tinkerbell">↯ anabastos.me preset</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>shape</label>
+              <div class="presets" id="cursor-shapes">
+                <button data-cursor-shape="star" aria-pressed="true">✦ star</button>
+                <button data-cursor-shape="heart">♥ heart</button>
+                <button data-cursor-shape="snow">❄ snow</button>
+                <button data-cursor-shape="dot">● dot</button>
+                <button data-cursor-shape="cross">✚ cross</button>
+                <button data-cursor-shape="plus">➕ plus</button>
+                <button data-cursor-shape="flower">✿ flower</button>
+                <button data-cursor-shape="bubble">○ bubble</button>
+                <button data-cursor-shape="butterfly">🦋 butterfly</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>size <b id="v-cursor-size">9 px</b></label>
+              <input id="cursor-size" type="range" min="2" max="24" step="1" value="9" />
+            </div>
+            <div class="row">
+              <label>color</label>
+              <input id="cursor-color" type="color" value="#ff5c8a" />
+            </div>
+            <div class="row">
+              <label>spin</label>
+              <div class="presets">
+                <button id="cursor-spin" aria-pressed="true">spin the shape</button>
+              </div>
+            </div>
+            <span class="hint">Turn the custom cursor on, then move the mouse over this page. Shape, size, color and spin update live.</span>
+          </div>
+
+          <div class="stage tiny">
+            ✦ the cursor is yours now ✦<br />
+            <small>star · heart · snow · dot · cross · plus · flower · bubble · butterfly</small>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>createSparkleCursor({
+  cursor: {
+    shape: 'heart',   <span class="c">// star | heart | snow | dot | cross | plus | flower | bubble | butterfly</span>
+    size: 9,          <span class="c">// px</span>
+    color: '#ff5c8a', <span class="c">// defaults to colors[0]</span>
+    spin: true,       <span class="c">// star/snow/flower rotate slowly</span>
+  },
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>shape</code></td><td><code>'star'</code></td><td>shape drawn at the pointer</td></tr>
+              <tr><td><code>size</code></td><td><code>7</code></td><td>size in px</td></tr>
+              <tr><td><code>color</code></td><td><code>colors[0]</code></td><td>shape color</td></tr>
+              <tr><td><code>spin</code></td><td><code>true</code></td><td>slow rotation (star, snow, flower)</td></tr>
+              <tr><td><code>glow</code></td><td><code>true</code></td><td>halo — <code>true</code>, <code>false</code> or an object (next section)</td></tr>
+              <tr><td><code>trail</code></td><td><code>false</code></td><td>dots leaving the cursor (next-next section)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ cursor glow ============================ -->
+      <section class="panel" id="cursor-glow">
+        <h2>cursor glow</h2>
+        <p class="lead"><code>cursor.glow = true | false | { mode, color, blur, colors, speed }</code></p>
+        <p>Eight behaviours for the halo around the cursor shape. Everything updates live — turn the custom cursor on in the section above.</p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>mode</label>
+              <select id="cursor-glow">
+                <option value="soft" selected>soft — plain blur</option>
+                <option value="neon">neon — big blur + white core</option>
+                <option value="pulse">pulse — breathing blur</option>
+                <option value="rainbow">rainbow — hue cycling</option>
+                <option value="aurora">aurora — 3 colored ghosts</option>
+                <option value="orbit">orbit — dots around it</option>
+                <option value="halo">halo — ring around it</option>
+                <option value="off">off</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>blur <b id="v-glowblur">22 px</b></label>
+              <input id="cursor-glowblur" type="range" min="0" max="60" step="1" value="22" />
+            </div>
+            <div class="row">
+              <label>glow color</label>
+              <input id="cursor-glowcolor" type="color" value="#ff5c8a" />
+            </div>
+            <div class="row">
+              <label>cycle speed <b id="v-glowspeed">1.6 s</b></label>
+              <input id="cursor-glowspeed" type="range" min="0.4" max="6" step="0.2" value="1.6" />
+            </div>
+            <span class="hint">pulse and rainbow use the cycle speed. aurora and orbit borrow extra colors from the palette.</span>
+          </div>
+
+          <div class="stage tiny">
+            ✨ glow behaviours ✨<br />
+            <small>soft · neon · pulse · rainbow · aurora · orbit · halo · off</small>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>createSparkleCursor({
+  colors: ['#ff5c8a', '#95ff77', '#5ce1ff'],
+  cursor: {
+    shape: 'star',
+    size: 9,
+    glow: {
+      mode: 'aurora',      <span class="c">// soft | neon | pulse | rainbow | aurora | orbit | halo | off</span>
+      color: '#ff5c8a',    <span class="c">// base halo color</span>
+      blur: 26,            <span class="c">// px</span>
+      colors: ['#ff5c8a', '#95ff77', '#5ce1ff'], <span class="c">// aurora/orbit</span>
+      speed: 1.6,          <span class="c">// seconds per cycle</span>
+    },
+  },
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>mode</code></td><td><code>'soft'</code></td><td><code>soft</code>, <code>neon</code>, <code>pulse</code>, <code>rainbow</code>, <code>aurora</code>, <code>orbit</code>, <code>halo</code>, <code>off</code></td></tr>
+              <tr><td><code>color</code></td><td>cursor color</td><td>halo color</td></tr>
+              <tr><td><code>blur</code></td><td><code>size × 2.4</code></td><td>blur radius in px (0 turns it off)</td></tr>
+              <tr><td><code>colors</code></td><td>the palette</td><td>extra colors used by <code>aurora</code> and <code>orbit</code></td></tr>
+              <tr><td><code>speed</code></td><td><code>1.6</code></td><td>seconds per pulse/rainbow cycle</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ cursor trail ============================ -->
+      <section class="panel dotted" id="cursor-trail">
+        <h2>falling dots (the anabastos.me one)</h2>
+        <p class="lead"><code>cursor.trail = true | 'fall' | 'rise' | 'orbit' | 'fade' | { mode, rate, size, colors, speed, lifetime }</code></p>
+        <p>
+          The old <code>mouse.js</code> trick: a little plus-shaped cursor that keeps dropping dots, even when the
+          mouse stops. That is the <b>anabastos.me preset</b> below — shape <code>plus</code> + trail <code>fall</code>.
+        </p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>trail</label>
+              <div class="presets" id="cursor-trails">
+                <button data-trail="off" aria-pressed="true">off</button>
+                <button data-trail="fall">↓ fall</button>
+                <button data-trail="rise">↑ rise</button>
+                <button data-trail="orbit">↻ orbit</button>
+                <button data-trail="fade">· fade</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>dots per second <b id="v-trailrate">18</b></label>
+              <input id="trail-rate" type="range" min="2" max="60" step="1" value="18" />
+            </div>
+            <div class="row">
+              <label>dot color</label>
+              <input id="trail-color" type="color" value="#6b6f6e" />
+            </div>
+            <div class="row">
+              <label>dot size <b id="v-trailsize">1–3 px</b></label>
+              <input id="trail-size" type="range" min="1" max="8" step="0.5" value="3" />
+            </div>
+            <span class="hint">the dots keep falling while the pointer rests — that is the “caindo os pontinhos” effect. Requires the custom cursor on.</span>
+          </div>
+
+          <div class="stage tiny">
+            ↓ ↓ ↓ falling dots ↓ ↓ ↓<br />
+            <small>plus cursor + grey trail = anabastos.me</small>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code><span class="c">// the anabastos.me / Tinkerbell look</span>
+createSparkleCursor({
+  cursor: {
+    shape: 'plus',
+    size: 6,
+    color: '#6b6f6e',
+    glow: false,
+    trail: {
+      mode: 'fall',          <span class="c">// fall | rise | orbit | fade | off</span>
+      rate: 16,              <span class="c">// dots per second</span>
+      size: [1, 3],          <span class="c">// [min, max] px</span>
+      colors: ['#6b6f6e'],
+      speed: [20, 70],       <span class="c">// px/s</span>
+      lifetime: [600, 1400], <span class="c">// ms</span>
+    },
+  },
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>mode</code></td><td><code>'fall'</code></td><td><code>fall</code> (anabastos.me), <code>rise</code>, <code>orbit</code>, <code>fade</code>, <code>off</code></td></tr>
+              <tr><td><code>rate</code></td><td><code>18</code></td><td>dots per second, moving or resting</td></tr>
+              <tr><td><code>size</code></td><td><code>[1, 3]</code></td><td>dot size range in px</td></tr>
+              <tr><td><code>color</code></td><td>cursor color</td><td>a single dot color</td></tr>
+              <tr><td><code>colors</code></td><td><code>[color]</code></td><td>palette for the dots</td></tr>
+              <tr><td><code>speed</code></td><td><code>[20, 70]</code></td><td>initial speed in px/s</td></tr>
+              <tr><td><code>lifetime</code></td><td><code>[600, 1400]</code></td><td>life in ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ burst ============================ -->
+      <section class="panel" id="burst">
+        <h2>click burst</h2>
+        <p class="lead"><code>burstCount</code>, <code>burstSpread</code>, <code>burstDuration</code>, <code>burstRing</code>, <code>burstShockwave</code></p>
+        <p>
+          The burst used to die at the click point. Now every click fires a ring that actually travels:
+          <code>spread</code> is the radius it reaches, and <code>'page'</code> covers the whole viewport from
+          whichever corner you clicked.
+        </p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>sparkles <b id="v-burstcount">18</b></label>
+              <input id="burst-count" type="range" min="4" max="120" step="1" value="18" />
+            </div>
+            <div class="row">
+              <label>spread <b id="v-burstspread">360 px</b></label>
+              <input id="burst-spread" type="range" min="40" max="1600" step="20" value="360" />
+            </div>
+            <div class="row">
+              <label>whole page</label>
+              <div class="presets">
+                <button id="burst-page" aria-pressed="false">spread: 'page'</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>duration <b id="v-burstdur">1100 ms</b></label>
+              <input id="burst-duration" type="range" min="300" max="3000" step="50" value="1100" />
+            </div>
+            <div class="row">
+              <label>shape of the burst</label>
+              <div class="presets">
+                <button id="burst-ring" aria-pressed="true">even ring</button>
+                <button id="burst-shock" aria-pressed="true">shockwave</button>
+              </div>
+            </div>
+            <span class="hint">Now click <b>anywhere</b> on this page 👇</span>
+          </div>
+
+          <div class="stage tiny">
+            <button id="burst-demo">click me for a burst ✨</button>
+            <br />
+            <small id="burst-note">click anywhere on the page, not just the button</small>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>const sparkles = createSparkleCursor({
+  burstCount: 24,          <span class="c">// sparkles per click</span>
+  burstSpread: 'page',     <span class="c">// px or 'page' — how far it reaches</span>
+  burstDuration: 1200,     <span class="c">// ms</span>
+  burstRing: true,         <span class="c">// even ring instead of random angles</span>
+  burstShockwave: true,    <span class="c">// expanding circle</span>
 })
 
-sparkles.burst(100, 100)          // explode at a point
-sparkles.update({ density: 0.4 }) // change an option on the fly
-sparkles.destroy()                // bye, no DOM trash</code></pre>
-    </div>
+<span class="c">// one-off burst with its own settings</span>
+sparkles.burst(320, 240, 40, { spread: 900, duration: 1600 })
 
-    <div class="panel">
-      <h2>how to use (react)</h2>
-      <pre><code>import { SparkleCursor } from 'sparklejs/react'
+<span class="c">// any element bursts on click (returns the off switch)</span>
+const off = sparkles.burstOn('#save', { count: 20, spread: 'page' })</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>burstCount</code></td><td><code>14</code></td><td>sparkles per click</td></tr>
+              <tr><td><code>burstSpread</code></td><td><code>360</code></td><td>radius in px, or <code>'page'</code> for the whole viewport</td></tr>
+              <tr><td><code>burstDuration</code></td><td><code>1100</code></td><td>life of the burst in ms</td></tr>
+              <tr><td><code>burstRing</code></td><td><code>true</code></td><td>even ring of angles instead of random ones</td></tr>
+              <tr><td><code>burstShockwave</code></td><td><code>true</code></td><td>the expanding circle stroke</td></tr>
+              <tr><td><code>burst(x, y, count, opts)</code></td><td>—</td><td>one-off burst; <code>opts</code> accepts <code>count</code>, <code>spread</code>, <code>duration</code>, <code>ring</code>, <code>shockwave</code></td></tr>
+              <tr><td><code>burstOn(target, opts)</code></td><td>—</td><td>same options plus <code>useCenter</code> (keyboard clicks burst from the element center)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ animations ============================ -->
+      <section class="panel" id="animations">
+        <h2>cute animations</h2>
+        <p class="lead"><code>createSparkleAmbient({ mode, shapes, colors, count, speed, size, opacity, wobble })</code></p>
+        <p>
+          Sparkles living on their own in the background — the "moving objects" of the old web. Nine presets,
+          four movement modes, and every knob exposed.
+        </p>
+
+        <div class="controls">
+          <div class="row">
+            <label>preset</label>
+            <div class="presets" id="ambient-presets">
+              <button data-ambient="hearts">♥ falling hearts</button>
+              <button data-ambient="snow">❄ snow</button>
+              <button data-ambient="stars">✦ rising stars</button>
+              <button data-ambient="confetti">🎉 confetti</button>
+              <button data-ambient="bubbles">🫧 bubbles</button>
+              <button data-ambient="sakura">🌸 sakura</button>
+              <button data-ambient="fireflies">✨ fireflies</button>
+              <button data-ambient="balloons">🎈 balloons</button>
+              <button data-ambient="rain">🌧 gentle rain</button>
+              <button data-ambient="off" aria-pressed="true">turn off</button>
+            </div>
+          </div>
+          <div class="row">
+            <label>mode</label>
+            <select id="amb-mode">
+              <option value="fall" selected>fall</option>
+              <option value="rise">rise</option>
+              <option value="drift">drift (sideways)</option>
+              <option value="swirl">swirl</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>count <b id="v-ambcount">28</b></label>
+            <input id="amb-count" type="range" min="0" max="120" step="1" value="28" />
+          </div>
+          <div class="row">
+            <label>speed <b id="v-ambspeed">32 px/s</b></label>
+            <input id="amb-speed" type="range" min="2" max="160" step="2" value="32" />
+          </div>
+          <div class="row">
+            <label>wobble <b id="v-ambwobble">14</b></label>
+            <input id="amb-wobble" type="range" min="0" max="60" step="1" value="14" />
+          </div>
+          <div class="row">
+            <label>opacity <b id="v-ambopacity">0.65</b></label>
+            <input id="amb-opacity" type="range" min="0.1" max="1" step="0.05" value="0.65" />
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code><span class="c">// the "sakura" preset, hand-written</span>
+createSparkleAmbient({
+  shapes: ['flower'],
+  colors: ['#ffb3d1', '#ffd1e0', '#ff8fb0'],
+  mode: 'fall',          <span class="c">// fall | rise | drift | swirl</span>
+  count: 28,
+  speed: [12, 32],       <span class="c">// px/s</span>
+  size: [3, 7],          <span class="c">// px</span>
+  opacity: 0.8,
+  wobble: 20,            <span class="c">// sideways sway in px</span>
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>mode</code></td><td><code>'rise'</code></td><td><code>rise</code>, <code>fall</code>, <code>drift</code>, <code>swirl</code></td></tr>
+              <tr><td><code>shapes</code></td><td>star, dot, cross</td><td>same shapes as the cursor</td></tr>
+              <tr><td><code>colors</code></td><td>5 colors</td><td>palette</td></tr>
+              <tr><td><code>count</code></td><td><code>28</code></td><td>particles on screen</td></tr>
+              <tr><td><code>speed</code></td><td><code>[8, 26]</code></td><td>px/s</td></tr>
+              <tr><td><code>size</code></td><td><code>[2, 5]</code></td><td>px</td></tr>
+              <tr><td><code>opacity</code></td><td><code>0.55</code></td><td>0–1</td></tr>
+              <tr><td><code>wobble</code></td><td><code>14</code></td><td>sideways sway in px (0 = straight line)</td></tr>
+              <tr><td><code>zIndex</code></td><td><code>0</code></td><td>stacking order</td></tr>
+              <tr><td><code>respectReducedMotion</code></td><td><code>true</code></td><td>does not animate when the user asked for less motion</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Methods: <code>start()</code>, <code>stop()</code>, <code>update(partial)</code>, <code>destroy()</code>, and <code>particleCount</code>.</p>
+      </section>
+
+      <!-- ============================ scrollbar ============================ -->
+      <section class="panel dotted" id="scrollbar">
+        <h2>themed scrollbar</h2>
+        <p class="lead"><code>scrollbar = true | { thumb, thumbHover, thumb2, track, trackBorder, width, radius, style, buttons, selector }</code></p>
+        <p>
+          Paints a real scrollbar with colors, width, radius, gradients and three styles. <code>selector</code>
+          defaults to <code>html</code>; point it at any scrollable element.
+        </p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>scrollbar</label>
+              <div class="presets">
+                <button id="bar-on" aria-pressed="true">paint the preview</button>
+              </div>
+            </div>
+            <div class="row">
+              <label>style</label>
+              <select id="bar-style">
+                <option value="solid" selected>solid</option>
+                <option value="gradient">gradient</option>
+                <option value="neon">neon</option>
+                <option value="dotted">dotted</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>width <b id="v-barwidth">12 px</b></label>
+              <input id="bar-width" type="range" min="4" max="28" step="1" value="12" />
+            </div>
+            <div class="row">
+              <label>radius <b id="v-barradius">999 px</b></label>
+              <input id="bar-radius" type="range" min="0" max="999" step="1" value="999" />
+            </div>
+            <div class="row">
+              <label>colors</label>
+              <div class="badge-gallery">
+                <input id="bar-thumb" type="color" value="#ff5c8a" aria-label="thumb color" />
+                <input id="bar-hover" type="color" value="#95ff77" aria-label="thumb hover color" />
+                <input id="bar-thumb2" type="color" value="#ffd1e6" aria-label="gradient second color" />
+                <input id="bar-track" type="color" value="#fff0f6" aria-label="track color" />
+                <input id="bar-border" type="color" value="#ffb3d1" aria-label="track border color" />
+              </div>
+            </div>
+            <div class="row">
+              <label>arrow buttons</label>
+              <div class="presets">
+                <button id="bar-buttons" aria-pressed="true">show buttons</button>
+              </div>
+            </div>
+            <span class="hint">scroll inside the preview to see it. Firefox only honors color + width (no gradients) — the CSS is still there, it just ignores what it cannot do.</span>
+          </div>
+
+          <div class="scroll-preview" id="bar-preview">
+            <p><b>scroll me ↓</b></p>
+            <p>✦ thumb color, hover color and the gradient's second color</p>
+            <p>✦ track color + track border</p>
+            <p>✦ width from 4 to 28 px</p>
+            <p>✦ radius: 0 = square, 999 = pill</p>
+            <p>✦ styles: solid, gradient, neon, dotted</p>
+            <p>✦ arrow buttons on/off</p>
+            <p>✦ the same options work on any element via <code>selector</code></p>
+            <p>✦ no images, no JS scroll hijack — native scrollbar, styled</p>
+            <p>✦ still keeps keyboard scrolling, middle click and touch</p>
+            <p>✦ and it does not break the layout</p>
+            <p>✦ almost at the bottom</p>
+            <p>✦ bottom ✦</p>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>createSparkleCursor({
+  scrollbar: {
+    thumb: '#ff5c8a',
+    thumbHover: '#95ff77',
+    thumb2: '#ffd1e6',     <span class="c">// gradient / neon second color</span>
+    track: '#fff0f6',
+    trackBorder: '#ffb3d1',
+    width: 12,
+    radius: 999,
+    style: 'gradient',     <span class="c">// solid | gradient | neon | dotted</span>
+    buttons: false,        <span class="c">// hides the arrow buttons</span>
+    selector: 'html',      <span class="c">// any scrollable element</span>
+  },
+})
+
+<span class="c">// document scrollbar + a themed code block</span>
+createSparkleCursor({ scrollbar: true })</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>thumb</code></td><td><code>colors[0]</code></td><td>thumb color</td></tr>
+              <tr><td><code>thumbHover</code></td><td><code>colors[1]</code></td><td>thumb on hover</td></tr>
+              <tr><td><code>thumb2</code></td><td><code>thumbHover</code></td><td>second gradient/neon color</td></tr>
+              <tr><td><code>track</code></td><td><code>transparent</code></td><td>track color</td></tr>
+              <tr><td><code>trackBorder</code></td><td>none</td><td>left border on the track</td></tr>
+              <tr><td><code>width</code></td><td><code>10</code></td><td>4–40 px</td></tr>
+              <tr><td><code>radius</code></td><td><code>999</code></td><td>thumb corner radius in px</td></tr>
+              <tr><td><code>style</code></td><td><code>'solid'</code></td><td><code>solid</code>, <code>gradient</code>, <code>neon</code>, <code>dotted</code></td></tr>
+              <tr><td><code>buttons</code></td><td><code>true</code></td><td>arrow buttons (<code>false</code> hides them)</td></tr>
+              <tr><td><code>selector</code></td><td><code>'html'</code></td><td>CSS selector of the scrollable element</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ playlist ============================ -->
+      <section class="panel" id="playlist">
+        <h2>spotify playlist</h2>
+        <p class="lead"><code>createSpotifyPlaylist({ url, position, width, height, title, dark, hidden })</code></p>
+        <p>A floating player in the corner — the official Spotify embed, so no API key, no SDK, no backend.</p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>spotify url</label>
+              <input id="pl-url" type="text" value="https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M" />
+            </div>
+            <div class="row">
+              <label>position</label>
+              <select id="pl-pos">
+                <option value="bottom-left" selected>bottom-left</option>
+                <option value="bottom-right">bottom-right</option>
+                <option value="top-left">top-left</option>
+                <option value="top-right">top-right</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>width <b id="v-plw">300 px</b></label>
+              <input id="pl-width" type="range" min="200" max="420" step="10" value="300" />
+            </div>
+            <div class="row">
+              <label>height <b id="v-plh">152 px</b></label>
+              <input id="pl-height" type="range" min="80" max="380" step="4" value="152" />
+            </div>
+            <div class="row">
+              <label>title</label>
+              <input id="pl-title" type="text" value="sparkle radio" />
+            </div>
+            <div class="row">
+              <label>extras</label>
+              <div class="presets">
+                <button id="pl-show">show</button>
+                <button id="pl-hide">hide</button>
+                <button id="pl-destroy">destroy</button>
+              </div>
+            </div>
+            <span class="hint">The player mounts bottom-left by default. It is an iframe, so it needs network to load the embed.</span>
+          </div>
+
+          <div class="stage tiny">
+            ♫ playlist lives in its own corner ♫<br />
+            <small>collapsible bar + official embed</small>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>const music = createSpotifyPlaylist({
+  url: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
+  position: 'bottom-left', <span class="c">// bottom-left | bottom-right | top-left | top-right</span>
+  width: 300,
+  height: 152,
+  title: 'sparkle radio',
+  dark: true,
+  hidden: false,
+})
+
+music.hide()
+music.show()
+music.toggle()
+music.destroy()</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>url</code></td><td>required</td><td>playlist, album or track link (or <code>spotify:…</code> URI)</td></tr>
+              <tr><td><code>position</code></td><td><code>'bottom-left'</code></td><td>which corner</td></tr>
+              <tr><td><code>width</code></td><td><code>300</code></td><td>200–420 px</td></tr>
+              <tr><td><code>height</code></td><td><code>152</code></td><td>80–380 px</td></tr>
+              <tr><td><code>title</code></td><td><code>'playlist'</code></td><td>text on the collapsible bar</td></tr>
+              <tr><td><code>dark</code></td><td><code>true</code></td><td>dark theme for the embed</td></tr>
+              <tr><td><code>hidden</code></td><td><code>false</code></td><td>mounts collapsed</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ borders ============================ -->
+      <section class="panel" id="borders">
+        <h2>borders</h2>
+        <p class="lead"><code>createRetro().apply(el, { border })</code></p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>style</label>
+              <select id="b-style">
+                <option value="dotted" selected>dotted</option>
+                <option value="dashed">dashed</option>
+                <option value="solid">solid</option>
+                <option value="double">double</option>
+                <option value="groove">groove</option>
+                <option value="ridge">ridge</option>
+                <option value="inset">inset</option>
+                <option value="outset">outset</option>
+                <option value="none">none</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>width <b id="v-bw">6 px</b></label>
+              <input id="b-width" type="range" min="0" max="16" step="1" value="6" />
+            </div>
+            <div class="row">
+              <label>radius <b id="v-br">10 px</b></label>
+              <input id="b-radius" type="range" min="0" max="40" step="1" value="10" />
+            </div>
+            <div class="row">
+              <label>colors</label>
+              <div class="badge-gallery">
+                <input id="b-color" type="color" value="#ff5c8a" aria-label="border color" />
+                <input id="b-color2" type="color" value="#ffe96b" aria-label="second border color" />
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-stage">
+            <div class="demo-box" id="border-demo">hover me ✦<br /><small>this box is being styled live</small></div>
+            <pre id="border-code" style="margin:0"></pre>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>const retro = createRetro()
+retro.apply(document.querySelector('.card'), {
+  border: {
+    style: 'dotted',  <span class="c">// solid | dotted | dashed | double | groove | ridge | inset | outset | none</span>
+    width: 6,         <span class="c">// px</span>
+    color: '#ff5c8a',
+    color2: '#ffe96b',<span class="c">// second color for double borders</span>
+    radius: 10,       <span class="c">// px</span>
+  },
+})
+
+<span class="c">// shortcuts</span>
+retro.applyAll('.card', { border: 'dotted' })
+retro.apply(el, { border: true }) <span class="c">// 2px dotted pink</span></code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>style</code></td><td><code>'dotted'</code></td><td><code>solid</code>, <code>dotted</code>, <code>dashed</code>, <code>double</code>, <code>groove</code>, <code>ridge</code>, <code>inset</code>, <code>outset</code>, <code>none</code></td></tr>
+              <tr><td><code>width</code></td><td><code>2</code></td><td>border width in px</td></tr>
+              <tr><td><code>color</code></td><td><code>'#ff5c8a'</code></td><td>border color</td></tr>
+              <tr><td><code>color2</code></td><td>derived</td><td>second color (double borders, 3D shadows)</td></tr>
+              <tr><td><code>radius</code></td><td><code>0</code></td><td>corner radius in px</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ glow ============================ -->
+      <section class="panel" id="glow">
+        <h2>glow</h2>
+        <p class="lead"><code>glow: true | 'soft' | 'neon' | 'hard' | 'rainbow' | { preset, color, blur, text }</code></p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>preset</label>
+              <select id="g-preset">
+                <option value="off">off</option>
+                <option value="soft">soft</option>
+                <option value="neon" selected>neon</option>
+                <option value="hard">hard (offset)</option>
+                <option value="rainbow">rainbow</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>blur <b id="v-gblur">16 px</b></label>
+              <input id="g-blur" type="range" min="0" max="40" step="1" value="16" />
+            </div>
+            <div class="row">
+              <label>color</label>
+              <input id="g-color" type="color" value="#95ff77" />
+            </div>
+            <div class="row">
+              <label>target</label>
+              <div class="presets">
+                <button id="g-text" aria-pressed="false">glow the text instead</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-stage">
+            <div class="demo-box" id="glow-demo">glow me ✦<br /><small>neon, soft, hard or rainbow</small></div>
+            <pre id="glow-code" style="margin:0"></pre>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>retro.apply(el, {
+  glow: {
+    preset: 'neon',   <span class="c">// soft | neon | hard | rainbow | off</span>
+    color: '#95ff77',
+    blur: 16,         <span class="c">// px</span>
+    text: false,      <span class="c">// true = text-shadow instead of box-shadow</span>
+  },
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>preset</code></td><td><code>'soft'</code></td><td><code>soft</code>, <code>neon</code>, <code>hard</code> (offset), <code>rainbow</code>, <code>off</code></td></tr>
+              <tr><td><code>color</code></td><td><code>'#ff5c8a'</code></td><td>glow color (the second halo is derived from it)</td></tr>
+              <tr><td><code>blur</code></td><td><code>10</code> / <code>14</code></td><td>blur radius in px</td></tr>
+              <tr><td><code>text</code></td><td><code>false</code></td><td>glows the text (<code>text-shadow</code>) instead of the box</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ blink ============================ -->
+      <section class="panel" id="blink">
+        <h2>blink &amp; friends</h2>
+        <p class="lead"><code>animation: 'blink' | 'pulse' | 'flicker' | 'rainbow' | 'shake' | 'bounce' | 'float' | 'spin' | { name, duration, delay }</code></p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>animation</label>
+              <select id="a-name">
+                <option value="blink" selected>blink</option>
+                <option value="flicker">flicker (neon)</option>
+                <option value="pulse">pulse</option>
+                <option value="rainbow">rainbow</option>
+                <option value="shake">shake</option>
+                <option value="bounce">bounce</option>
+                <option value="float">float</option>
+                <option value="spin">spin</option>
+                <option value="none">none</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>duration <b id="v-adur">1060 ms</b></label>
+              <input id="a-duration" type="range" min="200" max="4000" step="20" value="1060" />
+            </div>
+            <div class="row">
+              <label>delay <b id="v-adelay">0 ms</b></label>
+              <input id="a-delay" type="range" min="0" max="3000" step="50" value="0" />
+            </div>
+          </div>
+
+          <div class="demo-stage">
+            <div class="demo-box" id="blink-demo">blink blink ✦<br /><small>the sacred 1999 blink</small></div>
+            <pre id="blink-code" style="margin:0"></pre>
+          </div>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>retro.apply(el, {
+  animation: {
+    name: 'blink',   <span class="c">// blink | pulse | flicker | rainbow | shake | bounce | float | spin | none</span>
+    duration: 1060,  <span class="c">// ms — the classic value</span>
+    delay: 0,        <span class="c">// ms</span>
+  },
+})
+
+<span class="c">// shorthand</span>
+retro.apply(el, { animation: 'blink' })</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>name</code></td><td><code>'blink'</code></td><td><code>blink</code>, <code>pulse</code>, <code>flicker</code>, <code>rainbow</code>, <code>shake</code>, <code>bounce</code>, <code>float</code>, <code>spin</code>, <code>none</code></td></tr>
+              <tr><td><code>duration</code></td><td><code>1060</code></td><td>cycle length in ms (1060 = the classic blink)</td></tr>
+              <tr><td><code>delay</code></td><td><code>0</code></td><td>delay before the first cycle, in ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>With <code>prefers-reduced-motion</code>, every animation is turned off automatically.</p>
+      </section>
+
+      <!-- ============================ hover ============================ -->
+      <section class="panel" id="hover">
+        <h2>hover effects</h2>
+        <p class="lead"><code>hover: { glow, border, lift, scale, rainbow, jiggle }</code></p>
+
+        <div class="controls">
+          <div class="row">
+            <label>turn them on</label>
+            <div class="presets" id="hover-buttons">
+              <button data-hover="glow" aria-pressed="true">glow</button>
+              <button data-hover="border" aria-pressed="true">border</button>
+              <button data-hover="lift" aria-pressed="true">lift</button>
+              <button data-hover="scale">scale</button>
+              <button data-hover="rainbow">rainbow</button>
+              <button data-hover="jiggle">jiggle</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-stage" style="margin-top:10px">
+          <div class="demo-box" id="hover-demo">hover me ✦<br /><small>hover effects, live</small></div>
+          <pre id="hover-code" style="margin:0"></pre>
+        </div>
+
+        <h3>example</h3>
+        <pre><code>retro.apply(el, {
+  hover: {
+    glow: { color: '#ff5c8a', blur: 16 }, <span class="c">// true = use the glow color</span>
+    border: '#ffe96b', <span class="c">// border color on hover</span>
+    lift: 4,           <span class="c">// px up</span>
+    scale: 1.06,       <span class="c">// how much it grows</span>
+    rainbow: false,    <span class="c">// hue cycle while hovered</span>
+    jiggle: false,     <span class="c">// little 90s wobble</span>
+  },
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>glow</code></td><td><code>false</code></td><td><code>true</code> (uses the element glow color) or <code>{ color, blur, preset, text }</code></td></tr>
+              <tr><td><code>border</code></td><td><code>false</code></td><td>border color on hover</td></tr>
+              <tr><td><code>lift</code></td><td><code>0</code></td><td>px up on hover (<code>true</code> = 3)</td></tr>
+              <tr><td><code>scale</code></td><td><code>0</code></td><td>scale factor (<code>true</code> = 1.05)</td></tr>
+              <tr><td><code>rainbow</code></td><td><code>false</code></td><td>hue cycle while hovered</td></tr>
+              <tr><td><code>jiggle</code></td><td><code>false</code></td><td>little wobble while hovered</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ signs ============================ -->
+      <section class="panel dotted" id="signs">
+        <h2>colorful signs</h2>
+        <p class="lead"><code>createSign({ text, mode, speed, colors, background, textColor, fontSize, height, border, glow, pauseOnHover })</code></p>
+
+        <div class="demo-stage" id="sign-stage"></div>
+
+        <div class="controls" style="margin-top:10px">
+          <div class="row">
+            <label>text (comma separated)</label>
+            <input id="sign-text" type="text" value="✦ welcome to my site ✦, best viewed at 800×600, sign my guestbook!" />
+          </div>
+          <div class="row">
+            <label>mode</label>
+            <div class="presets" id="sign-modes">
+              <button data-mode="scroll" aria-pressed="true">scroll</button>
+              <button data-mode="swap">word carousel</button>
+              <button data-mode="spin">spin</button>
+            </div>
+          </div>
+          <div class="row">
+            <label>speed <b id="v-signspeed">90</b></label>
+            <input id="sign-speed" type="range" min="20" max="240" step="5" value="90" />
+          </div>
+          <div class="row">
+            <label>font size <b id="v-signsize">20 px</b></label>
+            <input id="sign-size" type="range" min="12" max="40" step="1" value="20" />
+          </div>
+          <div class="row">
+            <label>colors</label>
+            <div class="badge-gallery">
+              <input id="sign-bg" type="color" value="#2a1030" aria-label="background" />
+              <input id="sign-ink" type="color" value="#ffe96b" aria-label="text color" />
+            </div>
+          </div>
+        </div>
+
+        <pre><code>createSign({
+  text: ['✦ welcome ✦', 'sign my guestbook'],
+  mode: 'swap',        <span class="c">// scroll | swap | spin</span>
+  speed: 2200,         <span class="c">// px/s in scroll mode, ms per word in swap</span>
+  fontSize: 20,
+  height: 56,
+  background: '#2a1030',
+  textColor: '#ffe96b',
+  colors: ['#ffe96b', '#ff5c8a', '#95ff77'],
+  pauseOnHover: true,
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>text</code></td><td>required</td><td>a string or an array of words to cycle</td></tr>
+              <tr><td><code>mode</code></td><td><code>'scroll'</code></td><td><code>scroll</code> (marquee), <code>swap</code> (word carousel), <code>spin</code> (3D rotating word)</td></tr>
+              <tr><td><code>speed</code></td><td><code>90</code></td><td>px/s in scroll mode, ms per word in swap mode</td></tr>
+              <tr><td><code>colors</code></td><td>5 colors</td><td>palette per word (swap/spin)</td></tr>
+              <tr><td><code>background</code></td><td><code>'#2a1030'</code></td><td>any CSS background value</td></tr>
+              <tr><td><code>textColor</code></td><td><code>'#ffe96b'</code></td><td>base text color</td></tr>
+              <tr><td><code>fontSize</code></td><td><code>20</code></td><td>px</td></tr>
+              <tr><td><code>height</code></td><td><code>56</code></td><td>px</td></tr>
+              <tr><td><code>border</code></td><td><code>false</code></td><td>same border options as the borders section</td></tr>
+              <tr><td><code>glow</code></td><td><code>false</code></td><td>same glow options as the glow section</td></tr>
+              <tr><td><code>pauseOnHover</code></td><td><code>true</code></td><td>freezes the scroll under the pointer</td></tr>
+              <tr><td><code>respectReducedMotion</code></td><td><code>true</code></td><td>shows the text still when motion is reduced</td></tr>
+              <tr><td><code>className</code></td><td>—</td><td>extra class on the wrapper</td></tr>
+              <tr><td><code>href</code></td><td>—</td><td>wraps the sign in a link</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><code>sign.setText(words)</code>, <code>sign.start()</code>, <code>sign.stop()</code>, <code>sign.destroy()</code>.</p>
+      </section>
+
+      <!-- ============================ badges ============================ -->
+      <section class="panel" id="badges">
+        <h2>88×31 badges</h2>
+        <p class="lead"><code>createBadge({ kind, label, href, image, animation, colors, border, glow, width, target })</code></p>
+        <p>Badges are generated as inline SVG (no dead GeoCities mirror, no 404 GIF); pass <code>image</code> when you have the original GIF.</p>
+
+        <div class="badge-gallery" id="badge-gallery"></div>
+
+        <div class="controls">
+          <div class="row">
+            <label>kind</label>
+            <select id="badge-kind">
+              <option value="under-construction">under-construction</option>
+              <option value="best-viewed" selected>best-viewed</option>
+              <option value="y2k">y2k</option>
+              <option value="notepad">notepad</option>
+              <option value="webring">webring</option>
+              <option value="new">new</option>
+              <option value="email">email</option>
+              <option value="guestbook">guestbook</option>
+              <option value="netscape">netscape</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>label (empty = default)</label>
+            <input id="badge-label" type="text" placeholder="BEST VIEWED IN 800×600" />
+          </div>
+          <div class="row">
+            <label>width <b id="v-badgew">88 px</b></label>
+            <input id="badge-width" type="range" min="60" max="140" step="2" value="88" />
+          </div>
+          <div class="row">
+            <label>animation</label>
+            <select id="badge-anim">
+              <option value="none" selected>none</option>
+              <option value="blink">blink</option>
+              <option value="pulse">pulse</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>preview</label>
+            <div class="presets"><button id="badge-add">add this badge</button></div>
+          </div>
+        </div>
+
+        <pre><code>createBadge({
+  kind: 'under-construction', <span class="c">// under-construction | best-viewed | y2k | notepad | webring | new | email | guestbook | netscape</span>
+  label: 'UNDER CONSTRUCTION',
+  href: 'https://my.site',
+  image: 'new.gif',           <span class="c">// optional: your own GIF</span>
+  animation: 'blink',
+  colors: { bg: '#ffe96b', ink: '#2a1030', accent: '#ff8a3c' },
+  width: 88,
+  target: '_blank',
+})</code></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>kind</code></td><td><code>'under-construction'</code></td><td>which classic badge to draw</td></tr>
+              <tr><td><code>label</code></td><td>per kind</td><td>custom text (ignored when <code>image</code> is set)</td></tr>
+              <tr><td><code>href</code></td><td>—</td><td>wraps the badge in a link</td></tr>
+              <tr><td><code>image</code></td><td>—</td><td>your own GIF/PNG/SVG URL</td></tr>
+              <tr><td><code>animation</code></td><td>none</td><td><code>blink</code>, <code>pulse</code>, <code>flicker</code>, …</td></tr>
+              <tr><td><code>colors</code></td><td>per kind</td><td><code>{ bg, ink, accent }</code></td></tr>
+              <tr><td><code>border</code></td><td><code>false</code></td><td>border options from the borders section</td></tr>
+              <tr><td><code>glow</code></td><td><code>false</code></td><td>glow options from the glow section</td></tr>
+              <tr><td><code>width</code></td><td><code>88</code></td><td>px; height follows the aspect ratio</td></tr>
+              <tr><td><code>target</code></td><td><code>'_blank'</code></td><td>link target (always gets <code>rel="noopener noreferrer"</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ word art ============================ -->
+      <section class="panel" id="wordart">
+        <h2>word art</h2>
+        <p class="lead"><code>createWordArt({ text, font, size, fill, color, colors, glow, glowColor, strokeColor, strokeWidth, effect, sparkles, animation, background, letterSpacing, rotate })</code></p>
+        <p>Type the word normally — <code>text: 'FOGO'</code> — and pick a font, fill, effect and glow. The output is a real <code>&lt;svg&gt;</code>: inline it, download it, use it as a logo.</p>
+
+        <div class="play">
+          <div class="controls">
+            <div class="row">
+              <label>word</label>
+              <input id="wa-text" type="text" value="sparkle.js" maxlength="24" />
+            </div>
+            <div class="row">
+              <label>font</label>
+              <select id="wa-font"></select>
+            </div>
+            <div class="row">
+              <label>effect</label>
+              <select id="wa-effect">
+                <option value="none">none</option>
+                <option value="fire" selected>fire 🔥</option>
+                <option value="ice">ice ❄</option>
+                <option value="glitter">glitter ✨</option>
+                <option value="neon">neon</option>
+                <option value="arc">arc</option>
+                <option value="wave">wave</option>
+                <option value="pixel">pixel</option>
+                <option value="shadow">shadow</option>
+                <option value="outline">outline</option>
+                <option value="emboss">emboss</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>fill</label>
+              <select id="wa-fill">
+                <option value="candy" selected>candy</option>
+                <option value="rainbow">rainbow</option>
+                <option value="fire">fire</option>
+                <option value="ice">ice</option>
+                <option value="chrome">chrome</option>
+                <option value="gold">gold</option>
+                <option value="neon">neon</option>
+                <option value="solid">solid color</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>glow <b id="v-waglow">18</b></label>
+              <input id="wa-glow" type="range" min="0" max="40" step="1" value="18" />
+            </div>
+            <div class="row">
+              <label>star sparkles <b id="v-wasparkles">12</b></label>
+              <input id="wa-sparkles" type="range" min="0" max="24" step="1" value="12" />
+            </div>
+            <div class="row">
+              <label>size <b id="v-wasize">64 px</b></label>
+              <input id="wa-size" type="range" min="24" max="140" step="2" value="64" />
+            </div>
+            <div class="row">
+              <label>stroke <b id="v-wastroke">1.5</b></label>
+              <input id="wa-stroke" type="range" min="0" max="6" step="0.5" value="1.5" />
+            </div>
+            <div class="row">
+              <label>animation</label>
+              <select id="wa-anim">
+                <option value="none">none</option>
+                <option value="twinkle">twinkle</option>
+                <option value="flicker">flicker</option>
+                <option value="bob">bob</option>
+                <option value="hue">hue cycle</option>
+              </select>
+            </div>
+            <div class="row">
+              <label>colors</label>
+              <div class="badge-gallery">
+                <input id="wa-color" type="color" value="#ff5c8a" aria-label="main color" />
+                <input id="wa-glowcolor" type="color" value="#ff7a1a" aria-label="glow color" />
+              </div>
+            </div>
+            <div class="presets">
+              <button id="wa-download">download .svg ⬇</button>
+              <button id="wa-fire">🔥 fire preset</button>
+              <button id="wa-candy">🍬 candy preset</button>
+            </div>
+          </div>
+
+          <div class="wordart-stage" id="wa-stage"></div>
+        </div>
+        <pre id="wa-code" style="margin-top:10px"></pre>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>text</code></td><td>required</td><td>the word, written normally</td></tr>
+              <tr><td><code>font</code></td><td>Comic Sans stack</td><td>any CSS font family (<code>WORDART_FONTS</code> has 9 presets)</td></tr>
+              <tr><td><code>size</code></td><td><code>56</code></td><td>font size in px; also drives the viewBox</td></tr>
+              <tr><td><code>fill</code></td><td><code>'candy'</code></td><td><code>candy</code>, <code>rainbow</code>, <code>fire</code>, <code>ice</code>, <code>chrome</code>, <code>gold</code>, <code>neon</code>, <code>solid</code></td></tr>
+              <tr><td><code>color</code></td><td><code>'#ff5c8a'</code></td><td>solid fill color (with <code>fill: 'solid'</code>)</td></tr>
+              <tr><td><code>colors</code></td><td>per fill</td><td>gradient stops that override the preset</td></tr>
+              <tr><td><code>glow</code></td><td><code>10</code></td><td>0–40, 0 removes the filter</td></tr>
+              <tr><td><code>glowColor</code></td><td>first stop</td><td>glow color</td></tr>
+              <tr><td><code>strokeColor</code></td><td><code>rgba(255,255,255,.85)</code></td><td>outline color</td></tr>
+              <tr><td><code>strokeWidth</code></td><td><code>1.5</code></td><td>outline width in px</td></tr>
+              <tr><td><code>effect</code></td><td><code>'none'</code></td><td><code>arc</code>, <code>wave</code>, <code>fire</code>, <code>ice</code>, <code>glitter</code>, <code>neon</code>, <code>pixel</code>, <code>shadow</code>, <code>outline</code>, <code>emboss</code></td></tr>
+              <tr><td><code>sparkles</code></td><td><code>6</code></td><td>star decorations around the text, 0–24</td></tr>
+              <tr><td><code>animation</code></td><td><code>'twinkle'</code></td><td><code>twinkle</code>, <code>flicker</code>, <code>bob</code>, <code>hue</code>, <code>none</code></td></tr>
+              <tr><td><code>background</code></td><td><code>'transparent'</code></td><td>background rectangle color</td></tr>
+              <tr><td><code>letterSpacing</code></td><td><code>1</code></td><td>px between letters</td></tr>
+              <tr><td><code>rotate</code></td><td><code>0</code></td><td>italic slant in degrees (−8 for arc/wave)</td></tr>
+              <tr><td><code>ariaLabel</code></td><td>the text</td><td>accessible label</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Methods: <code>art.svg</code>, <code>art.toDataUri()</code>, <code>art.update(partial)</code>, <code>art.download(filename)</code>, <code>art.destroy()</code>.</p>
+      </section>
+
+      <!-- ============================ counter ============================ -->
+      <section class="panel" id="counter">
+        <h2>hit counter</h2>
+        <p class="lead"><code>createHitCounter({ key, storage, start, increment, el, format })</code></p>
+        <p>
+          The 1999 visitor counter, with pluggable storage: <code>localStorage</code> for the cute footer, or
+          your own adapter (async is fine) to talk to an API.
+        </p>
+        <p>you are visitor number <span class="counter" id="hits">000000</span></p>
+        <pre><code><span class="c">// local storage (default)</span>
+createHitCounter({ el: document.querySelector('#hits'), key: 'sparkle-hits' })
+
+<span class="c">// your own backend — async adapters are supported</span>
+createHitCounter({
+  el: document.querySelector('#hits'),
+  key: 'site:hits',
+  storage: {
+    get: (key) =&gt; fetch('/api/hits/' + key).then((r) =&gt; r.json()),
+    set: (key, value) =&gt; fetch('/api/hits/' + key, { method: 'PUT', body: String(value) }),
+  },
+  start: 1336,
+  format: (n) =&gt; String(n).padStart(6, '0'),
+})</code></pre>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>key</code></td><td><code>'sparklejs:hits'</code></td><td>storage key</td></tr>
+              <tr><td><code>storage</code></td><td><code>'local'</code></td><td><code>'local'</code>, <code>'none'</code> (memory) or <code>{ get, set }</code></td></tr>
+              <tr><td><code>start</code></td><td><code>1336</code></td><td>value when the key is empty</td></tr>
+              <tr><td><code>increment</code></td><td><code>true</code></td><td>counts a visit on create</td></tr>
+              <tr><td><code>el</code></td><td>—</td><td>element that receives the number</td></tr>
+              <tr><td><code>format</code></td><td>6-digit zero pad</td><td><code>(count) =&gt; string</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================ options ============================ -->
+      <section class="panel" id="options">
+        <h2>all options, one table</h2>
+        <p class="lead">quick index — each row links to the section with the full table and example.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>factory</th><th>what it mounts</th><th>options</th></tr></thead>
+            <tbody>
+              <tr><td><code>createSparkleCursor</code></td><td>the trail + cursor + burst</td><td><a href="#playground">playground</a> · <a href="#cursor">cursor</a> · <a href="#cursor-glow">glow</a> · <a href="#cursor-trail">trail</a> · <a href="#burst">burst</a></td></tr>
+              <tr><td><code>createSparkleAmbient</code></td><td>background animations</td><td><a href="#animations">animations</a></td></tr>
+              <tr><td><code>scrollbar</code></td><td>themed native scrollbar</td><td><a href="#scrollbar">scrollbar</a></td></tr>
+              <tr><td><code>createSpotifyPlaylist</code></td><td>floating Spotify embed</td><td><a href="#playlist">playlist</a></td></tr>
+              <tr><td><code>createRetro</code></td><td>border/glow/animation/hover on any element</td><td><a href="#borders">borders</a> · <a href="#glow">glow</a> · <a href="#blink">blink</a> · <a href="#hover">hover</a></td></tr>
+              <tr><td><code>createSign</code></td><td>marquee / word carousel / spin</td><td><a href="#signs">signs</a></td></tr>
+              <tr><td><code>createBadge</code></td><td>88×31 SVG badge</td><td><a href="#badges">badges</a></td></tr>
+              <tr><td><code>createWordArt</code></td><td>SVG lettering</td><td><a href="#wordart">word art</a></td></tr>
+              <tr><td><code>createHitCounter</code></td><td>visitor counter</td><td><a href="#counter">hit counter</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>React wrappers live in <code>sparklejs/react</code>: <code>&lt;SparkleCursor density={1.4} /&gt;</code> and the <code>useSparkleCursor()</code> hook.</p>
+        <pre><code>import { SparkleCursor } from 'sparklejs/react'
 
 export function App() {
   return (
@@ -694,88 +1749,44 @@ export function App() {
   )
 }
 
-// or with the hook, to burst on a button click:
+<span class="c">// or with the hook, to burst on a button click:</span>
 const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
-    </div>
+      </section>
 
-    <div class="panel">
-      <h2>options</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
-          <tbody>
-            <tr><td><code>target</code></td><td><code>document</code></td><td>who listens to the pointer</td></tr>
-            <tr><td><code>colors</code></td><td>5 colors</td><td>palette, picked per sparkle</td></tr>
-            <tr><td><code>shapes</code></td><td>star, dot, cross</td><td>shapes</td></tr>
-            <tr><td><code>density</code></td><td><code>1</code></td><td>sparkles per movement (0.4 works)</td></tr>
-            <tr><td><code>size</code></td><td><code>[2, 5]</code></td><td>size in px</td></tr>
-            <tr><td><code>lifetime</code></td><td><code>[500, 1100]</code></td><td>life in ms</td></tr>
-            <tr><td><code>speed</code></td><td><code>[12, 55]</code></td><td>starting speed</td></tr>
-            <tr><td><code>gravity</code></td><td><code>90</code></td><td>acceleration (negative rises)</td></tr>
-            <tr><td><code>friction</code></td><td><code>0.86</code></td><td>drag, 0–1</td></tr>
-            <tr><td><code>burstOnClick</code></td><td><code>true</code></td><td>explosion on click</td></tr>
-            <tr><td><code>burstCount</code></td><td><code>14</code></td><td>sparkles per click</td></tr>
-            <tr><td><code>zIndex</code></td><td><code>2147483000</code></td><td>canvas stacking</td></tr>
-            <tr><td><code>respectReducedMotion</code></td><td><code>true</code></td><td>with reduce, only clicks sparkle</td></tr>
-            <tr><td><code>cursor</code></td><td><code>false</code></td><td>swaps the cursor for a shape (<code>{ shape, size, color, glow }</code>)</td></tr>
-            <tr><td><code>scrollbar</code></td><td><code>false</code></td><td>paints the scrollbar (<code>{ thumb, thumbHover, track, width }</code>)</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <!-- ============================ browsers ============================ -->
+      <section class="panel" id="browsers">
+        <h2>browsers, phones and other realities 📱</h2>
+        <ul>
+          <li><b>Chrome, Edge, Firefox, Safari</b> — last 2 versions, desktop and mobile. No polyfills needed.</li>
+          <li><b>Phones/tablets</b>: pointer events work for touch, so taps sparkle and <code>burstOn</code> fires on tap. The custom cursor is <b>not</b> applied (there is no cursor to replace) and the trail stays off — everything else scales with the viewport.</li>
+          <li><b>Older browsers</b> (IE11 and friends): the effects simply don't run — nothing throws, images still show, the SVG badges still render.</li>
+          <li><b><code>prefers-reduced-motion</code></b>: animations stop, trails stop, only the click burst remains — in every module, including the WordArt.</li>
+          <li><b>No JavaScript</b>: the badges, signs and WordArt are plain markup, so they keep showing up.</li>
+          <li><b>Server-side rendering</b>: every factory returns an inert object instead of touching <code>document</code>.</li>
+          <li><b>Scrollbars on Firefox</b>: colors and width work; radius, gradients and glow are Chromium/Safari-only (the CSS is emitted, the browser ignores what it does not support).</li>
+        </ul>
+        <h3>technical curiosities</h3>
+        <ul>
+          <li>one canvas only, with <code>devicePixelRatio</code> capped at 2.5;</li>
+          <li>the loop sleeps when there are no particles, dots or rings, and pauses on a hidden tab;</li>
+          <li>with <code>prefers-reduced-motion</code> nothing follows the mouse — only clicks sparkle;</li>
+          <li>without canvas (SSR, old jsdom) it becomes an inert controller instead of breaking the import;</li>
+          <li>900-particle ceiling and 240 trail dots, so a crazy config never freezes a page;</li>
+          <li><code>cursor</code> hides the system pointer and draws the shape on the same canvas (restored on <code>destroy()</code>);</li>
+          <li><code>scrollbar</code> and the retro styles inject a <code>&lt;style&gt;</code> and remove it on <code>destroy()</code> — no leaked CSS;</li>
+          <li>badges and WordArt are generated SVG: no network request, no broken GIF, works offline.</li>
+        </ul>
+      </section>
 
-    <div class="panel dotted">
-      <h2>retro styling options</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>option</th><th>default</th><th>what it does</th></tr></thead>
-          <tbody>
-            <tr><td><code>border</code></td><td><code>false</code></td><td><code>true</code>, a style name (<code>'dotted'</code>) or <code>{ style, width, color, radius }</code></td></tr>
-            <tr><td><code>glow</code></td><td><code>false</code></td><td><code>'soft'</code>, <code>'neon'</code>, <code>'hard'</code>, <code>'rainbow'</code> or <code>{ preset, color, blur, text }</code></td></tr>
-            <tr><td><code>animation</code></td><td><code>false</code></td><td><code>'blink'</code>, <code>'flicker'</code>, <code>'pulse'</code>, <code>'rainbow'</code>, <code>'shake'</code>, <code>'bounce'</code>, <code>'float'</code>, <code>'spin'</code> or <code>{ name, duration, delay }</code></td></tr>
-            <tr><td><code>hover</code></td><td><code>false</code></td><td><code>{ glow, border, lift, scale, rainbow, jiggle }</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p><code>retro.apply(el)</code> styles one element, <code>retro.applyAll('.card')</code> styles a selector, <code>retro.update(opts)</code> repaints everything, <code>retro.destroy()</code> removes classes, variables and the stylesheet.</p>
-    </div>
-
-    <div class="panel">
-      <h2>browsers, phones and other realities 📱</h2>
-      <ul>
-        <li><b>Chrome, Edge, Firefox, Safari</b> — last 2 versions, desktop and mobile. No polyfills needed.</li>
-        <li><b>Phones/tablets</b>: pointer events work for touch, so taps sparkle and <code>burstOn</code> fires on tap. The custom cursor is <b>not</b> applied (there is no cursor to replace) and everything else scales with the viewport.</li>
-        <li><b>Older browsers</b> (IE11 and friends): the effects simply don't run — nothing throws, images still show, the SVG badges still render.</li>
-        <li><b><code>prefers-reduced-motion</code></b>: animations stop, sparkle trails stop, only the click remains — in every module, including the WordArt.</li>
-        <li><b>No JavaScript</b>: the badges, signs and WordArt are plain markup, so they keep showing up.</li>
-        <li><b>Server-side rendering</b>: every factory returns an inert object instead of touching <code>document</code>.</li>
-      </ul>
-    </div>
-
-    <div class="panel">
-      <h2>technical curiosities</h2>
-      <ul>
-        <li>one canvas only, with <code>devicePixelRatio</code> capped at 2.5;</li>
-        <li>the loop sleeps when there are no particles and pauses on a hidden tab;</li>
-        <li>with <code>prefers-reduced-motion</code> nothing follows the mouse — only clicks sparkle;</li>
-        <li>without canvas (SSR, old jsdom) it becomes an inert controller instead of breaking the import;</li>
-        <li>400-particle ceiling so <code>density: 10</code> never freezes a page;</li>
-        <li><code>cursor</code> hides the system pointer and draws the shape on the same canvas (restored on <code>destroy()</code>);</li>
-        <li><code>scrollbar</code> and the retro styles inject a <code>&lt;style&gt;</code> and remove it on <code>destroy()</code> — no leaked CSS;</li>
-        <li>badges and WordArt are generated SVG: no network request, no broken GIF, works offline.</li>
-      </ul>
-    </div>
-
-    <footer>
-      <div class="hearts">♥ ✦ ♥ ✦ ♥</div>
-      made with love by <a href="https://anabastos.me">ana</a> ·
-      <a href="https://github.com/anabastos/sparklejs">github</a> ·
-      <a href="https://github.com/anabastos/sparklejs/blob/master/CONTRIBUTING.md">contributing</a> ·
-      WTFPL license
-      <br /><br />
-      you are visitor number <span class="counter" id="hits">000000</span>
-      <div class="webring">✦ this site is part of the <b>Webring of Cute Libs</b> ✦ <a href="#">← previous</a> · <a href="#">random</a> · <a href="#">next →</a></div>
-    </footer>
+      <footer>
+        <div class="hearts">♥ ✦ ♥ ✦ ♥</div>
+        made with love by <a href="https://anabastos.me">ana</a> ·
+        <a href="https://github.com/anabastos/sparklejs">github</a> ·
+        <a href="https://github.com/anabastos/sparklejs/blob/master/CONTRIBUTING.md">contributing</a> ·
+        WTFPL license
+        <div class="webring">✦ this site is part of the <b>Webring of Cute Libs</b> ✦ <a href="#">← previous</a> · <a href="#">random</a> · <a href="#">next →</a></div>
+      </footer>
+    </main>
   </div>
 
   <script type="module">
@@ -789,14 +1800,50 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       createBadge,
       createWordArt,
       WORDART_FONTS,
-    } from './vendor/sparklejs.js?v=1.1.0';
+    } from './vendor/sparklejs.js?v=1.2.0';
 
-    // a real visitor counter (localStorage) — pass a storage adapter for an API
-    createHitCounter({ el: document.getElementById('hits'), key: 'sparkle-hits' });
-
+    const $ = (id) => document.getElementById(id);
     const PALETTE = ['#ff5c8a', '#95ff77', '#6b3fa0', '#ffe96b', '#ffffff', '#2a4b9b', '#5ce1ff'];
-    const state = { colors: ['#ff5c8a', '#95ff77', '#6b3fa0'], shapes: ['star', 'dot', 'cross'], density: 1, size: 3.5, lifetime: 800, gravity: 90 };
 
+    const state = {
+      colors: ['#ff5c8a', '#95ff77', '#6b3fa0'],
+      shapes: ['star', 'dot', 'cross'],
+      density: 1,
+      size: 3.5,
+      lifetime: 800,
+      gravity: 90,
+      burst: { count: 18, spread: 360, duration: 1100, ring: true, shockwave: true, page: false },
+      cursor: {
+        on: false,
+        shape: 'star',
+        size: 9,
+        color: '#ff5c8a',
+        spin: true,
+        glowMode: 'soft',
+        glowBlur: 22,
+        glowColor: '#ff5c8a',
+        glowSpeed: 1.6,
+        trail: 'off',
+        trailRate: 18,
+        trailColor: '#6b6f6e',
+        trailSize: 3,
+      },
+      bar: {
+        on: true,
+        style: 'solid',
+        width: 12,
+        radius: 999,
+        thumb: '#ff5c8a',
+        hover: '#95ff77',
+        thumb2: '#ffd1e6',
+        track: '#fff0f6',
+        trackBorder: '#ffb3d1',
+        buttons: true,
+      },
+      ambientPreset: 'off',
+    };
+
+    /* ---------------- the one controller behind everything sparkly ---------------- */
     const sparkles = createSparkleCursor({
       colors: state.colors,
       shapes: state.shapes,
@@ -804,11 +1851,18 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       size: [state.size * 0.6, state.size * 1.4],
       lifetime: [state.lifetime * 0.6, state.lifetime * 1.3],
       gravity: state.gravity,
+      burstCount: state.burst.count,
+      burstSpread: state.burst.spread,
+      burstDuration: state.burst.duration,
+      burstRing: state.burst.ring,
+      burstShockwave: state.burst.shockwave,
       target: document,
     });
 
-    const $ = (id) => document.getElementById(id);
+    // handy for playing in the console (and for debugging this very doc)
+    window.sparkles = sparkles;
 
+    /* ---------------- playground: trail ---------------- */
     PALETTE.forEach((color) => {
       const b = document.createElement('button');
       b.className = 'swatch';
@@ -849,7 +1903,7 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       sparkles.update({ gravity: state.gravity });
     });
 
-    document.querySelectorAll('[data-shape]').forEach((btn) => {
+    document.querySelectorAll('#shapes [data-shape]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const shape = btn.dataset.shape;
         const on = state.shapes.includes(shape);
@@ -860,122 +1914,18 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       });
     });
 
-    $('burst').addEventListener('click', (e) => sparkles.burst(e.clientX, e.clientY, 90));
-
-    let cursorShape = 'star';
-    let ambient = null;
-    let playlist = null;
-
-    const cursorConfig = () => ({ shape: cursorShape, size: 9, color: state.colors[0], glow: true });
-
-    $('t-cursor').addEventListener('click', (e) => {
-      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-      e.currentTarget.setAttribute('aria-pressed', String(on));
-      sparkles.update({ cursor: on ? cursorConfig() : false });
-    });
-
-    document.querySelectorAll('[data-cursor]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        cursorShape = btn.dataset.cursor;
-        document.querySelectorAll('[data-cursor]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b.dataset.cursor === cursorShape));
-        });
-        if ($('t-cursor').getAttribute('aria-pressed') === 'true') {
-          sparkles.update({ cursor: cursorConfig() });
-        }
-      });
-    });
-
-    $('t-ambient').addEventListener('click', (e) => {
-      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-      e.currentTarget.setAttribute('aria-pressed', String(on));
-      if (on) {
-        ambient = createSparkleAmbient({
-          count: 34,
-          colors: state.colors,
-          shapes: state.shapes,
-          speed: [6, 22],
-          size: [2, 6],
-          opacity: 0.6,
-        });
-      } else if (ambient) {
-        ambient.destroy();
-        ambient = null;
-      }
-    });
-
-    $('t-playlist').addEventListener('click', (e) => {
-      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-      e.currentTarget.setAttribute('aria-pressed', String(on));
-      if (on) {
-        playlist = createSpotifyPlaylist({
-          url: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',
-          position: 'bottom-left',
-          width: 300,
-          height: 152,
-          title: 'sparkle radio',
-        });
-      } else if (playlist) {
-        playlist.destroy();
-        playlist = null;
-      }
-    });
-
-    $('t-scroll').addEventListener('click', (e) => {
-      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-      e.currentTarget.setAttribute('aria-pressed', String(on));
-      sparkles.update({
-        scrollbar: on ? { thumb: state.colors[0], thumbHover: state.colors[1] || state.colors[0], width: 12 } : false,
-      });
-      document.body.style.minHeight = on ? '180vh' : '';
-    });
-
-    /* cursor demo: turns the custom cursor on with the clicked shape */
-    document.querySelectorAll('#cursor-demo [data-cursor]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        cursorShape = btn.dataset.cursor;
-        $('t-cursor').setAttribute('aria-pressed', 'true');
-        sparkles.update({ cursor: cursorConfig() });
-        document.querySelectorAll('[data-cursor]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b.dataset.cursor === cursorShape));
-        });
-      });
-    });
-
-    /* ambient presets */
-    const AMBIENT_PRESETS = {
-      hearts: { shapes: ['heart'], colors: ['#ff5c8a', '#ff8fb0', '#ffd1e0'], speed: [-26, -8], size: [3, 7], count: 26, opacity: 0.75 },
-      snow: { shapes: ['snow'], colors: ['#ffffff', '#d8ecff', '#a8cfff'], speed: [-22, -6], size: [2, 5], count: 40, opacity: 0.8 },
-      stars: { shapes: ['star'], colors: ['#ffe96b', '#95ff77', '#ffd1e0'], speed: [8, 26], size: [2, 6], count: 30, opacity: 0.7 },
-      confetti: { shapes: ['dot', 'cross', 'star'], colors: ['#ff5c8a', '#95ff77', '#5ce1ff', '#ffe96b'], speed: [10, 40], size: [2, 6], count: 44, opacity: 0.8 },
-    };
-
-    document.querySelectorAll('#ambient-demo [data-ambient]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (ambient) { ambient.destroy(); ambient = null; }
-        $('t-ambient').setAttribute('aria-pressed', 'false');
-        const preset = AMBIENT_PRESETS[btn.dataset.ambient];
-        if (!preset) return;
-        ambient = createSparkleAmbient(preset);
-        $('t-ambient').setAttribute('aria-pressed', 'true');
-      });
-    });
-
-    /* every button and link on the docs sparkles (without duplicating the global burst) */
-    sparkles.burstOn('button, a', { count: 14 });
-
     const PRESETS = {
       geocities: { colors: ['#ff5c8a', '#ffe96b', '#ffffff'], shapes: ['star'], density: 1.6, gravity: 60, size: [2, 5] },
       rave: { colors: ['#ff5c8a', '#95ff77', '#5ce1ff'], shapes: ['star', 'cross'], density: 2.2, gravity: -40, size: [3, 7] },
-      snow: { colors: ['#ffffff', '#cfe6ff', '#9ec9ff'], shapes: ['dot'], density: 1.2, gravity: 220, size: [1.5, 3.5] },
+      snow: { colors: ['#ffffff', '#cfe6ff', '#9ec9ff'], shapes: ['snow'], density: 1.2, gravity: 220, size: [1.5, 3.5] },
       fire: { colors: ['#ffe96b', '#ff8a3c', '#ff4d3c'], shapes: ['dot', 'star'], density: 2, gravity: -160, size: [2, 5] },
     };
 
     document.querySelectorAll('[data-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const preset = PRESETS[btn.dataset.preset];
-        state.colors = preset.colors;
-        state.shapes = preset.shapes;
+        state.colors = [...preset.colors];
+        state.shapes = [...preset.shapes];
         state.density = preset.density;
         state.gravity = preset.gravity;
         sparkles.update(preset);
@@ -984,72 +1934,493 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
         $('gravity').value = String(preset.gravity);
         $('v-grav').textContent = preset.gravity;
         document.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-pressed', String(preset.colors.includes(b.dataset.color))));
-        document.querySelectorAll('[data-shape]').forEach((b) => b.setAttribute('aria-pressed', String(preset.shapes.includes(b.dataset.shape))));
+        document.querySelectorAll('#shapes [data-shape]').forEach((b) => b.setAttribute('aria-pressed', String(preset.shapes.includes(b.dataset.shape))));
       });
     });
 
-    /* ---------- retro styling playground ---------- */
-    const retro = createRetro();
-    const retroDemo = $('retro-demo');
-    const hover = { glow: true, lift: true, scale: false, rainbow: false, jiggle: false };
+    /* ---------------- cursor ---------------- */
+    function cursorOptions() {
+      const c = state.cursor;
+      const glow = c.glowMode === 'off' ? false : {
+        mode: c.glowMode,
+        color: c.glowColor,
+        blur: c.glowBlur,
+        speed: c.glowSpeed,
+      };
+      const trail = c.trail === 'off' ? false : {
+        mode: c.trail,
+        rate: c.trailRate,
+        size: [1, c.trailSize],
+        color: c.trailColor,
+        colors: [c.trailColor],
+      };
+      return { shape: c.shape, size: c.size, color: c.color, spin: c.spin, glow, trail };
+    }
 
-    function retroOptions() {
-      const borderStyle = $('retro-border').value;
-      const glowPreset = $('retro-glow').value;
+    function applyCursor() {
+      sparkles.update({ cursor: state.cursor.on ? cursorOptions() : false });
+      const label = state.cursor.on ? `custom cursor: ${state.cursor.shape}` : 'custom cursor: off';
+      $('cursor-on').textContent = label;
+      $('cursor-on').setAttribute('aria-pressed', String(state.cursor.on));
+      document.querySelectorAll('[data-cursor-shape]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.cursorShape === state.cursor.shape));
+      });
+      document.querySelectorAll('#cursor-trails [data-trail]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.trail === state.cursor.trail));
+      });
+      $('cursor-spin').setAttribute('aria-pressed', String(state.cursor.spin));
+    }
+
+    $('cursor-on').addEventListener('click', () => {
+      state.cursor.on = !state.cursor.on;
+      applyCursor();
+    });
+
+    document.querySelectorAll('[data-cursor-shape]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cursor.shape = btn.dataset.cursorShape;
+        if (!state.cursor.on) state.cursor.on = true;
+        applyCursor();
+      });
+    });
+
+    $('cursor-size').addEventListener('input', (e) => {
+      state.cursor.size = Number(e.target.value);
+      $('v-cursor-size').textContent = `${state.cursor.size} px`;
+      applyCursor();
+    });
+
+    $('cursor-color').addEventListener('input', (e) => {
+      state.cursor.color = e.target.value;
+      applyCursor();
+    });
+
+    $('cursor-spin').addEventListener('click', () => {
+      state.cursor.spin = !state.cursor.spin;
+      applyCursor();
+    });
+
+    $('cursor-tinkerbell').addEventListener('click', () => {
+      state.cursor = {
+        ...state.cursor,
+        on: true,
+        shape: 'plus',
+        size: 6,
+        color: '#6b6f6e',
+        spin: false,
+        glowMode: 'off',
+        trail: 'fall',
+        trailRate: 16,
+        trailColor: '#6b6f6e',
+        trailSize: 3,
+      };
+      $('cursor-size').value = '6';
+      $('v-cursor-size').textContent = '6 px';
+      $('cursor-color').value = '#6b6f6e';
+      $('trail-rate').value = '16';
+      $('v-trailrate').textContent = '16';
+      $('trail-color').value = '#6b6f6e';
+      $('cursor-glow').value = 'off';
+      applyCursor();
+    });
+
+    /* ---------------- cursor glow ---------------- */
+    $('cursor-glow').addEventListener('change', (e) => {
+      state.cursor.glowMode = e.target.value;
+      if (!state.cursor.on) state.cursor.on = true;
+      applyCursor();
+    });
+
+    $('cursor-glowblur').addEventListener('input', (e) => {
+      state.cursor.glowBlur = Number(e.target.value);
+      $('v-glowblur').textContent = `${state.cursor.glowBlur} px`;
+      applyCursor();
+    });
+
+    $('cursor-glowcolor').addEventListener('input', (e) => {
+      state.cursor.glowColor = e.target.value;
+      applyCursor();
+    });
+
+    $('cursor-glowspeed').addEventListener('input', (e) => {
+      state.cursor.glowSpeed = Number(e.target.value);
+      $('v-glowspeed').textContent = `${state.cursor.glowSpeed.toFixed(1)} s`;
+      applyCursor();
+    });
+
+    /* ---------------- cursor trail ---------------- */
+    document.querySelectorAll('#cursor-trails [data-trail]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.cursor.trail = btn.dataset.trail;
+        if (state.cursor.trail !== 'off' && !state.cursor.on) state.cursor.on = true;
+        applyCursor();
+      });
+    });
+
+    $('trail-rate').addEventListener('input', (e) => {
+      state.cursor.trailRate = Number(e.target.value);
+      $('v-trailrate').textContent = state.cursor.trailRate;
+      applyCursor();
+    });
+
+    $('trail-color').addEventListener('input', (e) => {
+      state.cursor.trailColor = e.target.value;
+      applyCursor();
+    });
+
+    $('trail-size').addEventListener('input', (e) => {
+      state.cursor.trailSize = Number(e.target.value);
+      $('v-trailsize').textContent = `1–${state.cursor.trailSize} px`;
+      applyCursor();
+    });
+
+    /* ---------------- burst ---------------- */
+    function applyBurst() {
+      const b = state.burst;
+      sparkles.update({
+        burstCount: b.count,
+        burstSpread: b.page ? 'page' : b.spread,
+        burstDuration: b.duration,
+        burstRing: b.ring,
+        burstShockwave: b.shockwave,
+      });
+      $('burst-page').setAttribute('aria-pressed', String(b.page));
+      $('burst-ring').setAttribute('aria-pressed', String(b.ring));
+      $('burst-shock').setAttribute('aria-pressed', String(b.shockwave));
+      $('burst-spread').disabled = b.page;
+      $('v-burstspread').textContent = b.page ? 'whole page' : `${b.spread} px`;
+      $('burst-note').textContent = b.page
+        ? 'spread is "page" — click any corner and it crosses the viewport'
+        : `ring reaching about ${b.spread} px from the click`;
+    }
+
+    $('burst-count').addEventListener('input', (e) => {
+      state.burst.count = Number(e.target.value);
+      $('v-burstcount').textContent = state.burst.count;
+      applyBurst();
+    });
+
+    $('burst-spread').addEventListener('input', (e) => {
+      state.burst.spread = Number(e.target.value);
+      $('v-burstspread').textContent = `${state.burst.spread} px`;
+      applyBurst();
+    });
+
+    $('burst-duration').addEventListener('input', (e) => {
+      state.burst.duration = Number(e.target.value);
+      $('v-burstdur').textContent = `${state.burst.duration} ms`;
+      applyBurst();
+    });
+
+    $('burst-page').addEventListener('click', () => {
+      state.burst.page = !state.burst.page;
+      applyBurst();
+    });
+
+    $('burst-ring').addEventListener('click', () => {
+      state.burst.ring = !state.burst.ring;
+      applyBurst();
+    });
+
+    $('burst-shock').addEventListener('click', () => {
+      state.burst.shockwave = !state.burst.shockwave;
+      applyBurst();
+    });
+
+    applyBurst();
+
+    /* ---------------- ambient animations ---------------- */
+    const AMBIENT_PRESETS = {
+      hearts: { shapes: ['heart'], colors: ['#ff5c8a', '#ff8fb0', '#ffd1e0'], mode: 'fall', speed: [20, 52], size: [3, 7], count: 26, opacity: 0.75 },
+      snow: { shapes: ['snow'], colors: ['#ffffff', '#d8ecff', '#a8cfff'], mode: 'fall', speed: [18, 46], size: [2, 5], count: 40, opacity: 0.8 },
+      stars: { shapes: ['star'], colors: ['#ffe96b', '#95ff77', '#ffd1e0'], mode: 'rise', speed: [8, 26], size: [2, 6], count: 30, opacity: 0.7 },
+      confetti: { shapes: ['dot', 'cross', 'star'], colors: ['#ff5c8a', '#95ff77', '#5ce1ff', '#ffe96b'], mode: 'fall', speed: [40, 110], size: [2, 6], count: 44, opacity: 0.85 },
+      bubbles: { shapes: ['bubble'], colors: ['#bfe9ff', '#8fd3ff', '#ffffff'], mode: 'rise', speed: [10, 30], size: [4, 11], count: 22, opacity: 0.6 },
+      sakura: { shapes: ['flower'], colors: ['#ffb3d1', '#ffd1e0', '#ff8fb0'], mode: 'fall', speed: [12, 32], size: [3, 7], count: 28, opacity: 0.8, wobble: 22 },
+      fireflies: { shapes: ['dot', 'star'], colors: ['#ffe96b', '#95ff77'], mode: 'swirl', speed: [4, 14], size: [1.5, 3.5], count: 24, opacity: 0.9 },
+      balloons: { shapes: ['bubble', 'heart'], colors: ['#ff5c8a', '#5ce1ff', '#ffe96b', '#95ff77'], mode: 'rise', speed: [8, 22], size: [6, 14], count: 14, opacity: 0.7 },
+      rain: { shapes: ['dot'], colors: ['#7aa2ff', '#5ce1ff', '#ffffff'], mode: 'fall', speed: [120, 260], size: [1, 2.5], count: 60, opacity: 0.6, wobble: 2 },
+    };
+
+    let ambient = null;
+
+    function ambientFromControls(preset) {
+      const base = preset ?? AMBIENT_PRESETS[state.ambientPreset];
+      if (!base) return null;
+      const speed = Number($('amb-speed').value);
       return {
-        border: borderStyle === 'none' ? false : {
-          style: borderStyle,
-          width: Number($('retro-bw').value),
-          color: $('retro-color').value,
-          radius: 10,
+        ...base,
+        mode: $('amb-mode').value,
+        count: Number($('amb-count').value),
+        speed: [Math.max(1, Math.round(speed * 0.55)), speed],
+        wobble: Number($('amb-wobble').value),
+        opacity: Number($('amb-opacity').value),
+      };
+    }
+
+    function mountAmbient(presetKey) {
+      if (ambient) { ambient.destroy(); ambient = null; }
+      state.ambientPreset = presetKey;
+      document.querySelectorAll('[data-ambient]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.ambient === presetKey));
+      });
+      if (presetKey === 'off') return;
+      const options = ambientFromControls(AMBIENT_PRESETS[presetKey]);
+      if (!options) return;
+      ambient = createSparkleAmbient(options);
+      $('amb-mode').value = options.mode;
+      $('amb-count').value = String(options.count);
+      $('v-ambcount').textContent = options.count;
+      $('amb-speed').value = String(options.speed[1]);
+      $('v-ambspeed').textContent = `${options.speed[1]} px/s`;
+      $('amb-wobble').value = String(options.wobble);
+      $('v-ambwobble').textContent = options.wobble;
+      $('amb-opacity').value = String(options.opacity);
+      $('v-ambopacity').textContent = options.opacity.toFixed(2);
+    }
+
+    document.querySelectorAll('[data-ambient]').forEach((btn) => {
+      btn.addEventListener('click', () => mountAmbient(btn.dataset.ambient));
+    });
+
+    ['amb-mode', 'amb-count', 'amb-speed', 'amb-wobble', 'amb-opacity'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        if (id === 'amb-count') $('v-ambcount').textContent = $('amb-count').value;
+        if (id === 'amb-speed') $('v-ambspeed').textContent = `${$('amb-speed').value} px/s`;
+        if (id === 'amb-wobble') $('v-ambwobble').textContent = $('amb-wobble').value;
+        if (id === 'amb-opacity') $('v-ambopacity').textContent = Number($('amb-opacity').value).toFixed(2);
+        if (id === 'amb-mode') $('amb-mode').value = $('amb-mode').value;
+        if (ambient && state.ambientPreset !== 'off') {
+          const options = ambientFromControls(AMBIENT_PRESETS[state.ambientPreset]);
+          if (options) ambient.update(options);
+        }
+      });
+    });
+
+    /* ---------------- scrollbar ---------------- */
+    function applyScrollbar() {
+      const b = state.bar;
+      $('bar-on').setAttribute('aria-pressed', String(b.on));
+      $('bar-buttons').setAttribute('aria-pressed', String(b.buttons));
+      if (!b.on) {
+        sparkles.update({ scrollbar: false });
+        return;
+      }
+      sparkles.update({
+        scrollbar: {
+          thumb: b.thumb,
+          thumbHover: b.hover,
+          thumb2: b.thumb2,
+          track: b.track,
+          trackBorder: b.trackBorder,
+          width: b.width,
+          radius: b.radius,
+          style: b.style,
+          buttons: b.buttons,
+          selector: '#bar-preview',
         },
-        glow: glowPreset === 'off' ? false : {
-          preset: glowPreset,
-          color: $('retro-glowcolor').value,
-          blur: Number($('retro-glowblur').value),
-        },
-        animation: $('retro-anim').value,
-        hover: {
-          glow: hover.glow ? { color: $('retro-glowcolor').value, blur: Number($('retro-glowblur').value) } : false,
-          lift: hover.lift ? 4 : false,
-          scale: hover.scale ? 1.06 : false,
-          border: hover.glow ? $('retro-color').value : undefined,
-          rainbow: hover.rainbow,
-          jiggle: hover.jiggle,
+      });
+    }
+
+    $('bar-on').addEventListener('click', () => {
+      state.bar.on = !state.bar.on;
+      applyScrollbar();
+    });
+
+    $('bar-style').addEventListener('change', (e) => {
+      state.bar.style = e.target.value;
+      applyScrollbar();
+    });
+
+    $('bar-width').addEventListener('input', (e) => {
+      state.bar.width = Number(e.target.value);
+      $('v-barwidth').textContent = `${state.bar.width} px`;
+      applyScrollbar();
+    });
+
+    $('bar-radius').addEventListener('input', (e) => {
+      state.bar.radius = Number(e.target.value);
+      $('v-barradius').textContent = `${state.bar.radius} px`;
+      applyScrollbar();
+    });
+
+    [['bar-thumb', 'thumb'], ['bar-hover', 'hover'], ['bar-thumb2', 'thumb2'], ['bar-track', 'track'], ['bar-border', 'trackBorder']].forEach(([id, key]) => {
+      $(id).addEventListener('input', (e) => {
+        state.bar[key] = e.target.value;
+        applyScrollbar();
+      });
+    });
+
+    $('bar-buttons').addEventListener('click', () => {
+      state.bar.buttons = !state.bar.buttons;
+      applyScrollbar();
+    });
+
+    applyScrollbar();
+
+    /* ---------------- playlist ---------------- */
+    let playlist = null;
+
+    function playlistOptions() {
+      return {
+        url: $('pl-url').value.trim(),
+        position: $('pl-pos').value,
+        width: Number($('pl-width').value),
+        height: Number($('pl-height').value),
+        title: $('pl-title').value.trim() || 'playlist',
+        dark: true,
+      };
+    }
+
+    function mountPlaylist() {
+      if (playlist) { playlist.destroy(); playlist = null; }
+      const options = playlistOptions();
+      if (!options.url) return;
+      playlist = createSpotifyPlaylist(options);
+    }
+
+    $('pl-show').addEventListener('click', mountPlaylist);
+    $('pl-hide').addEventListener('click', () => playlist?.hide());
+    $('pl-destroy').addEventListener('click', () => {
+      if (playlist) { playlist.destroy(); playlist = null; }
+    });
+    ['pl-pos', 'pl-width', 'pl-height', 'pl-title'].forEach((id) => $(id).addEventListener('change', () => {
+      if (playlist) mountPlaylist();
+    }));
+    $('pl-width').addEventListener('input', (e) => { $('v-plw').textContent = `${e.target.value} px`; });
+    $('pl-height').addEventListener('input', (e) => { $('v-plh').textContent = `${e.target.value} px`; });
+
+    /* ---------------- retro: borders ---------------- */
+    function borderOptions() {
+      const style = $('b-style').value;
+      return {
+        border: style === 'none' ? false : {
+          style,
+          width: Number($('b-width').value),
+          color: $('b-color').value,
+          color2: $('b-color2').value,
+          radius: Number($('b-radius').value),
         },
       };
     }
 
-    function renderRetro() {
-      retro.update(retroOptions());
-      $('retro-code').textContent = `createRetro().apply(el, ${JSON.stringify(retroOptions(), null, 2)})`;
+    const retroBorder = createRetro(borderOptions());
+    retroBorder.apply($('border-demo'));
+
+    function renderBorder() {
+      retroBorder.update(borderOptions());
+      $('border-code').textContent = `retro.apply(el, ${JSON.stringify(borderOptions(), null, 2)})`;
+    }
+    renderBorder();
+
+    ['b-style'].forEach((id) => $(id).addEventListener('change', renderBorder));
+    ['b-width', 'b-radius'].forEach((id) => $(id).addEventListener('input', (e) => {
+      if (id === 'b-width') $('v-bw').textContent = `${e.target.value} px`;
+      if (id === 'b-radius') $('v-br').textContent = `${e.target.value} px`;
+      renderBorder();
+    }));
+    ['b-color', 'b-color2'].forEach((id) => $(id).addEventListener('input', renderBorder));
+
+    /* ---------------- retro: glow ---------------- */
+    function glowOptions() {
+      const preset = $('g-preset').value;
+      return {
+        glow: preset === 'off' ? false : {
+          preset,
+          color: $('g-color').value,
+          blur: Number($('g-blur').value),
+          text: $('g-text').getAttribute('aria-pressed') === 'true',
+        },
+      };
     }
 
-    retro.apply(retroDemo);
-    renderRetro();
+    const retroGlow = createRetro(glowOptions());
+    retroGlow.apply($('glow-demo'));
 
-    ['retro-border', 'retro-glow', 'retro-anim'].forEach((id) => $(id).addEventListener('change', renderRetro));
-    $('retro-bw').addEventListener('input', (e) => {
-      $('v-bw').textContent = `${e.target.value} px`;
-      renderRetro();
-    });
-    $('retro-glowblur').addEventListener('input', (e) => {
-      $('v-glow').textContent = `${e.target.value} px`;
-      renderRetro();
-    });
-    $('retro-color').addEventListener('input', renderRetro);
-    $('retro-glowcolor').addEventListener('input', renderRetro);
+    function renderGlow() {
+      retroGlow.update(glowOptions());
+      $('glow-code').textContent = `retro.apply(el, ${JSON.stringify(glowOptions(), null, 2)})`;
+    }
+    renderGlow();
 
-    const hoverButtons = { 'h-glow': 'glow', 'h-lift': 'lift', 'h-scale': 'scale', 'h-rainbow': 'rainbow', 'h-jiggle': 'jiggle' };
-    Object.entries(hoverButtons).forEach(([id, key]) => {
-      $(id).addEventListener('click', (e) => {
-        hover[key] = !hover[key];
-        e.currentTarget.setAttribute('aria-pressed', String(hover[key]));
-        renderRetro();
+    $('g-preset').addEventListener('change', renderGlow);
+    $('g-blur').addEventListener('input', (e) => {
+      $('v-gblur').textContent = `${e.target.value} px`;
+      renderGlow();
+    });
+    $('g-color').addEventListener('input', renderGlow);
+    $('g-text').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      renderGlow();
+    });
+
+    /* ---------------- retro: blink & co ---------------- */
+    function animOptions() {
+      const name = $('a-name').value;
+      return {
+        animation: name === 'none' ? false : {
+          name,
+          duration: Number($('a-duration').value),
+          delay: Number($('a-delay').value),
+        },
+      };
+    }
+
+    const retroAnim = createRetro(animOptions());
+    retroAnim.apply($('blink-demo'));
+
+    function renderAnim() {
+      retroAnim.update(animOptions());
+      $('blink-code').textContent = `retro.apply(el, ${JSON.stringify(animOptions(), null, 2)})`;
+    }
+    renderAnim();
+
+    $('a-name').addEventListener('change', renderAnim);
+    $('a-duration').addEventListener('input', (e) => {
+      $('v-adur').textContent = `${e.target.value} ms`;
+      renderAnim();
+    });
+    $('a-delay').addEventListener('input', (e) => {
+      $('v-adelay').textContent = `${e.target.value} ms`;
+      renderAnim();
+    });
+
+    /* ---------------- retro: hover ---------------- */
+    const hoverState = { glow: true, border: true, lift: true, scale: false, rainbow: false, jiggle: false };
+
+    function hoverOptions() {
+      return {
+        hover: {
+          glow: hoverState.glow ? { color: '#ff5c8a', blur: 16 } : false,
+          border: hoverState.border ? '#ffe96b' : undefined,
+          lift: hoverState.lift ? 4 : false,
+          scale: hoverState.scale ? 1.06 : false,
+          rainbow: hoverState.rainbow,
+          jiggle: hoverState.jiggle,
+        },
+      };
+    }
+
+    const retroHover = createRetro(hoverOptions());
+    retroHover.apply($('hover-demo'));
+
+    function renderHover() {
+      retroHover.update(hoverOptions());
+      $('hover-code').textContent = `retro.apply(el, ${JSON.stringify(hoverOptions(), null, 2)})`;
+    }
+    renderHover();
+
+    document.querySelectorAll('#hover-buttons [data-hover]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.hover;
+        hoverState[key] = !hoverState[key];
+        btn.setAttribute('aria-pressed', String(hoverState[key]));
+        renderHover();
       });
     });
 
-    /* ---------- signs ---------- */
+    /* ---------------- signs ---------------- */
     const signStage = $('sign-stage');
     let signMode = 'scroll';
     let signs = [];
@@ -1062,24 +2433,31 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       signs.forEach((sign) => sign.destroy());
       signs = [];
       const words = signWords();
-      const modes = signMode === 'scroll' ? ['scroll'] : [signMode];
-      modes.forEach((mode) => {
-        const sign = createSign({
-          text: words,
-          mode,
-          height: 54,
-          fontSize: 19,
-          speed: mode === 'swap' ? 2200 : 90,
-          border: { style: 'double', width: 3, color: '#ff5c8a', radius: 8 },
-          glow: { preset: 'soft', color: '#ff5c8a', blur: 12 },
-        });
-        if (sign.element) signStage.appendChild(sign.element);
-        signs.push(sign);
+      if (!words.length) return;
+      const speed = Number($('sign-speed').value);
+      const sign = createSign({
+        text: words,
+        mode: signMode,
+        height: 64,
+        fontSize: Number($('sign-size').value),
+        speed: signMode === 'swap' ? Math.max(400, 2600 - speed * 6) : speed * 2,
+        background: $('sign-bg').value,
+        textColor: $('sign-ink').value,
+        border: { style: 'double', width: 3, color: '#ff5c8a', radius: 8 },
+        glow: { preset: 'soft', color: $('sign-ink').value, blur: 12 },
       });
+      if (sign.element) signStage.appendChild(sign.element);
+      signs.push(sign);
     }
 
     renderSigns();
     $('sign-text').addEventListener('input', renderSigns);
+    ['sign-speed', 'sign-size'].forEach((id) => $(id).addEventListener('input', (e) => {
+      if (id === 'sign-speed') $('v-signspeed').textContent = e.target.value;
+      if (id === 'sign-size') $('v-signsize').textContent = `${e.target.value} px`;
+      renderSigns();
+    }));
+    ['sign-bg', 'sign-ink'].forEach((id) => $(id).addEventListener('input', renderSigns));
     document.querySelectorAll('#sign-modes [data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         signMode = btn.dataset.mode;
@@ -1088,7 +2466,7 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       });
     });
 
-    /* ---------- badges ---------- */
+    /* ---------------- badges ---------------- */
     const kinds = ['under-construction', 'best-viewed', 'y2k', 'notepad', 'webring', 'new', 'email', 'guestbook', 'netscape'];
     const gallery = $('badge-gallery');
     kinds.forEach((kind) => {
@@ -1096,7 +2474,21 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       if (badge.element) gallery.appendChild(badge.element);
     });
 
-    /* ---------- word art ---------- */
+    $('badge-width').addEventListener('input', (e) => {
+      $('v-badgew').textContent = `${e.target.value} px`;
+    });
+
+    $('badge-add').addEventListener('click', () => {
+      const badge = createBadge({
+        kind: $('badge-kind').value,
+        label: $('badge-label').value.trim() || undefined,
+        width: Number($('badge-width').value),
+        animation: $('badge-anim').value,
+      });
+      if (badge.element) gallery.appendChild(badge.element);
+    });
+
+    /* ---------------- word art ---------------- */
     const waFont = $('wa-font');
     WORDART_FONTS.forEach((font, i) => {
       const option = document.createElement('option');
@@ -1116,7 +2508,8 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       glowColor: $('wa-glowcolor').value,
       size: Number($('wa-size').value),
       animation: $('wa-anim').value,
-      sparkles: 12,
+      sparkles: Number($('wa-sparkles').value),
+      strokeWidth: Number($('wa-stroke').value),
     });
     if (art.element) waStage.appendChild(art.element);
 
@@ -1131,12 +2524,23 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
         glowColor: $('wa-glowcolor').value,
         size: Number($('wa-size').value),
         animation: $('wa-anim').value,
+        sparkles: Number($('wa-sparkles').value),
+        strokeWidth: Number($('wa-stroke').value),
       });
     }
 
     function renderWordArtCode() {
-      const effect = $('wa-effect').value;
-      $('wa-code').textContent = `createWordArt({\n  text: '${$('wa-text').value || 'sparkle.js'}',\n  font: '${waFont.value.split(',')[0].replace(/"/g, '')}',\n  effect: '${effect}',\n  fill: '${$('wa-fill').value}',\n  glow: ${$('wa-glow').value},\n  animation: '${$('wa-anim').value}',\n  size: ${$('wa-size').value},\n})`;
+      $('wa-code').textContent = `createWordArt({
+  text: '${$('wa-text').value || 'sparkle.js'}',
+  font: '${waFont.value.split(',')[0].replace(/"/g, '')}',
+  effect: '${$('wa-effect').value}',
+  fill: '${$('wa-fill').value}',
+  glow: ${$('wa-glow').value},
+  sparkles: ${$('wa-sparkles').value},
+  animation: '${$('wa-anim').value}',
+  size: ${$('wa-size').value},
+  strokeWidth: ${$('wa-stroke').value},
+})`;
     }
 
     ['wa-effect', 'wa-fill', 'wa-anim', 'wa-font'].forEach((id) => $(id).addEventListener('change', () => {
@@ -1147,15 +2551,12 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
       renderWordArt();
       renderWordArtCode();
     });
-    $('wa-glow').addEventListener('input', (e) => {
-      $('v-waglow').textContent = e.target.value;
-      renderWordArt();
-      renderWordArtCode();
-    });
-    $('wa-size').addEventListener('input', (e) => {
-      $('v-wasize').textContent = `${e.target.value} px`;
-      renderWordArt();
-      renderWordArtCode();
+    [['wa-glow', 'v-waglow'], ['wa-size', 'v-wasize'], ['wa-sparkles', 'v-wasparkles'], ['wa-stroke', 'v-wastroke']].forEach(([id, label]) => {
+      $(id).addEventListener('input', (e) => {
+        $(label).textContent = id === 'wa-size' ? `${e.target.value} px` : e.target.value;
+        renderWordArt();
+        renderWordArtCode();
+      });
     });
     ['wa-color', 'wa-glowcolor'].forEach((id) => $(id).addEventListener('input', () => {
       renderWordArt();
@@ -1181,6 +2582,35 @@ const sparkles = useSparkleCursor({ burstOnClick: false })</code></pre>
     });
 
     renderWordArtCode();
+
+    /* ---------------- hit counter ---------------- */
+    createHitCounter({ el: $('hits'), key: 'sparkle-hits' });
+
+    /* ---------------- every button/link bursts with the current settings ---------------- */
+    sparkles.burstOn('button, a');
+
+    /* ---------------- sidebar: active section ---------------- */
+    const links = Array.from(document.querySelectorAll('#toc a'));
+    const sections = links
+      .map((link) => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
+
+    function markActive(id) {
+      links.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
+    }
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) markActive(visible[0].target.id);
+      }, { rootMargin: '-25% 0px -60% 0px', threshold: [0, 0.2, 0.6] });
+
+      sections.forEach((section) => observer.observe(section));
+    }
+
+    if (location.hash) markActive(location.hash.slice(1));
   </script>
 </body>
 

@@ -129,8 +129,8 @@ O ponteiro do sistema some (`.sparklejs-cursor`) e o `destroy()` devolve tudo ao
 
 ## Animações (faíscas sozinhas)
 
-`createSparkleAmbient()` solta partículas que sobem devagar e renascem embaixo — o "objetos se movendo"
-do roadmap antigo, agora com coração e neve:
+`createSparkleAmbient()` solta partículas que sobem devagar e renascem embaixo — os "objetos se movendo"
+dos sites antigos, agora com coração e neve:
 
 ```ts
 createSparkleAmbient({ shapes: ['heart'], colors: ['#ff5c8a', '#ff8fb0'], count: 26 });
@@ -192,16 +192,6 @@ O `index.html` da raiz é a documentação publicada no GitHub Pages e importa
 `vendor/sparklejs.js` — que é o bundle do `src/`
 (`npx esbuild src/index.ts --bundle --format=esm --minify --outfile=vendor/sparklejs.js`).
 Lembre de regerar depois de mexer no código.
-
-## Roadmap do README antigo
-
-- [x] Sparkling cursor
-- [x] Burst on click
-- [x] Custom cursor (`cursor: true`)
-- [x] Hit counter (`createHitCounter`, com `storage` plugável)
-- [x] Playlist do Spotify (`createSpotifyPlaylist`)
-- [x] Scrollbar customizada (`scrollbar: true`)
-- [x] Objetos se movendo / animações (`createSparkleAmbient`)
 
 ## Licença
 

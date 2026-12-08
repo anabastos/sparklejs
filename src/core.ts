@@ -8,7 +8,7 @@ import type {
   SparkleOptions,
 } from './types.js';
 
-/** Coração centrado em (0,0). */
+/** Heart centered at (0,0). */
 function drawHeartShape(ctx: CanvasRenderingContext2D, s: number) {
   ctx.beginPath();
   ctx.moveTo(0, s * 0.85);
@@ -17,7 +17,7 @@ function drawHeartShape(ctx: CanvasRenderingContext2D, s: number) {
   ctx.fill();
 }
 
-/** Floco de neve de 6 pontas com bracinhos. */
+/** Six-point snowflake with little arms. */
 function drawSnowShape(ctx: CanvasRenderingContext2D, s: number) {
   ctx.lineWidth = Math.max(0.7, s * 0.22);
   for (let i = 0; i < 6; i += 1) {
@@ -41,18 +41,18 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Cria o rastro de faíscas seguindo o ponteiro.
+ * Creates the sparkle trail that follows the pointer.
  *
  * ```ts
  * import { createSparkleCursor } from 'sparklejs';
  *
  * const sparkles = createSparkleCursor({ density: 1.2, colors: ['#95ff77'] });
- * // depois: sparkles.destroy()
+ * // later: sparkles.destroy()
  * ```
  */
 export function createSparkleCursor(options: SparkleOptions = {}): SparkleController {
   if (typeof document === 'undefined') {
-    // SSR: devolve um controller inerte pra não quebrar o import no servidor.
+    // SSR: return an inert controller so the import does not break on the server.
     return inertController(options);
   }
 
@@ -72,8 +72,8 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     zIndex: String(opts.zIndex),
   } satisfies Partial<CSSStyleDeclaration>);
 
-  // ambientes sem canvas (jsdom, navegador exótico) não podem quebrar a lib:
-  // as partículas continuam existindo, só não são desenhadas.
+  // environments without canvas (jsdom, exotic browser) must not break the lib:
+  // particles still exist, they are just not drawn.
   let ctx: CanvasRenderingContext2D | null = null;
   try {
     ctx = canvas.getContext('2d');
@@ -88,7 +88,14 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
   let running = false;
   let reduced = opts.respectReducedMotion && prefersReducedMotion();
 
-  // ---- cursor próprio e scrollbar: CSS injetado, removido no destroy ----
+  // pointer events everywhere they exist; mouse/touch for older browsers
+  const hasPointerEvents = typeof window !== 'undefined' && 'PointerEvent' in window;
+  const moveTypes = hasPointerEvents ? ['pointermove'] : ['mousemove', 'touchmove'];
+  const downTypes = hasPointerEvents ? ['pointerdown'] : ['mousedown', 'touchstart'];
+  const moveHandler = (event: Event) => onPointerMove(pointOf(event));
+  const downHandler = (event: Event) => onPointerDown(pointOf(event));
+
+  // ---- custom cursor and scrollbar: injected CSS, removed on destroy ----
   let cursorStyle: HTMLStyleElement | null = null;
   let scrollbarStyle: HTMLStyleElement | null = null;
 
@@ -115,7 +122,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
       cursorStyle = doc.createElement('style');
       cursorStyle.dataset.sparklejs = 'cursor';
       cursorStyle.textContent =
-        '.sparklejs-cursor, .sparklejs-cursor * { cursor: none !important; }';
+        '@media (hover: hover) and (pointer: fine) { .sparklejs-cursor, .sparklejs-cursor * { cursor: none !important; } }';
       doc.head.appendChild(cursorStyle);
     }
     doc.documentElement.classList.add('sparklejs-cursor');
@@ -229,11 +236,11 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
   function burst(x?: number, y?: number, count = opts.burstCount) {
     const px = x ?? pointer.x;
     const py = y ?? pointer.y;
-    // explosão tem que ser visível: partícula maior, mais rápida e vivendo mais
+    // the burst has to be visible: bigger, faster, longer-lived particles
     for (let i = 0; i < count; i += 1) spawn(px, py, 1.5, 1.8);
   }
 
-  function onPointerMove(event: PointerEvent) {
+  function onPointerMove(event: { clientX: number; clientY: number }) {
     pointer = { x: event.clientX, y: event.clientY, has: true };
     if (opts.cursor) ensureLoop();
     if (reduced) return;
@@ -244,12 +251,19 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     }
   }
 
-  // cliques já tratados por burstOn() não disparam o burst global de novo
+  /** Normalizes mouse, pointer and touch events into a point. */
+  function pointOf(event: Event): { clientX: number; clientY: number } {
+    const touch = (event as TouchEvent).touches?.[0] ?? (event as TouchEvent).changedTouches?.[0];
+    const source = touch ?? (event as MouseEvent);
+    return { clientX: source?.clientX ?? 0, clientY: source?.clientY ?? 0 };
+  }
+
+  // clicks already handled by burstOn() do not fire the global burst again
   const handledClicks = new WeakSet<Event>();
 
-  function onPointerDown(event: PointerEvent) {
+  function onPointerDown(event: { clientX: number; clientY: number }) {
     pointer = { x: event.clientX, y: event.clientY, has: true };
-    if (opts.burstOnClick && !handledClicks.has(event)) burst(pointer.x, pointer.y, opts.burstCount);
+    if (opts.burstOnClick && !handledClicks.has(event as unknown as Event)) burst(pointer.x, pointer.y, opts.burstCount);
   }
 
   function drawShape(particle: Sparkle, alpha: number) {
@@ -279,7 +293,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
       ctx.lineTo(0, s);
       ctx.stroke();
     } else {
-      // estrela de 4 pontas: losango fino com pontas longas (o "sparkle" dos anos 90)
+      // 4-point star: thin diamond with long points (the 90s "sparkle")
       ctx.beginPath();
       ctx.moveTo(0, -s * 1.5);
       ctx.quadraticCurveTo(s * 0.22, -s * 0.22, s * 1.5, 0);
@@ -330,7 +344,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
       start();
       return;
     }
-    // já estamos escutando, mas o loop pode ter parado por falta de partículas
+    // we are already listening, but the loop may have stopped for lack of particles
     if (!raf) {
       last = 0;
       raf = window.requestAnimationFrame(frame);
@@ -354,7 +368,7 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
 
     function handler(event: Event) {
       handledClicks.add(event);
-      event.stopPropagation(); // não deixa o handler do document soltar de novo
+      event.stopPropagation(); // keeps the document handler from bursting again
       const mouse = event as MouseEvent;
       let x = mouse.clientX;
       let y = mouse.clientY;
@@ -368,8 +382,8 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
       burst(x, y, count);
     }
 
-    elements.forEach((el) => el.addEventListener('pointerdown', handler));
-    return () => elements.forEach((el) => el.removeEventListener('pointerdown', handler));
+    elements.forEach((el) => downTypes.forEach((type) => el.addEventListener(type, handler)));
+    return () => elements.forEach((el) => downTypes.forEach((type) => el.removeEventListener(type, handler)));
   }
 
   function start() {
@@ -378,8 +392,8 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     last = 0;
     if (!canvas.isConnected) (doc.body ?? doc.documentElement).appendChild(canvas);
     sizeCanvas();
-    target.addEventListener('pointermove', onPointerMove as EventListener, { passive: true });
-    target.addEventListener('pointerdown', onPointerDown as EventListener, { passive: true });
+    moveTypes.forEach((type) => target.addEventListener(type, moveHandler as EventListener, { passive: true }));
+    downTypes.forEach((type) => target.addEventListener(type, downHandler as EventListener, { passive: true }));
     window.addEventListener('resize', sizeCanvas);
     doc.addEventListener('visibilitychange', onVisibility);
     syncCursor();
@@ -392,8 +406,8 @@ export function createSparkleCursor(options: SparkleOptions = {}): SparkleContro
     running = false;
     if (raf) window.cancelAnimationFrame(raf);
     raf = 0;
-    target.removeEventListener('pointermove', onPointerMove as EventListener);
-    target.removeEventListener('pointerdown', onPointerDown as EventListener);
+    moveTypes.forEach((type) => target.removeEventListener(type, moveHandler as EventListener));
+    downTypes.forEach((type) => target.removeEventListener(type, downHandler as EventListener));
     window.removeEventListener('resize', sizeCanvas);
     doc.removeEventListener('visibilitychange', onVisibility);
     doc.documentElement.classList.remove('sparklejs-cursor');

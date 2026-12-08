@@ -1,6 +1,6 @@
 /**
  * Sparkles flutuando sozinhas (os "objetos se movendo" do roadmap de 2005).
- * Um canvas de fundo, partículas que sobem devagar e renascem lá embaixo.
+ * A background canvas: particles that rise slowly and respawn at the bottom.
  */
 
 import { randomBetween, pick } from './options.js';
@@ -9,17 +9,17 @@ import type { SparkleShape } from './types.js';
 export interface AmbientOptions {
   colors?: string[];
   shapes?: SparkleShape[];
-  /** Quantas faíscas ao mesmo tempo (default: 28). */
+  /** How many sparkles at the same time (default: 28). */
   count?: number;
   /** Velocidade de subida em px/s (default: [8, 26]). */
   speed?: [number, number];
   /** Tamanho em px (default: [2, 5]). */
   size?: [number, number];
-  /** Opacidade máxima (default: 0.55). */
+  /** Max opacity (default: 0.55). */
   opacity?: number;
   /** z-index do canvas (default: 0). */
   zIndex?: number;
-  /** Com `prefers-reduced-motion`, não anima (default: true). */
+  /** With `prefers-reduced-motion` it does not animate (default: true). */
   respectReducedMotion?: boolean;
 }
 
@@ -75,11 +75,11 @@ function reduced(): boolean {
 }
 
 /**
- * Cria as faíscas de fundo.
+ * Creates the background sparkles.
  *
  * ```ts
  * const ambient = createSparkleAmbient({ count: 40, speed: [10, 30] });
- * // depois: ambient.destroy()
+ * // later: ambient.destroy()
  * ```
  */
 export function createSparkleAmbient(options: AmbientOptions = {}): SparkleAmbient {

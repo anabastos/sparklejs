@@ -1,7 +1,7 @@
 {
   "name": "sparklejs",
-  "version": "1.0.0",
-  "description": "90s/geocities sparkling cursor for the modern web — vanilla and React, zero dependencies",
+  "version": "1.1.0",
+  "description": "90s web effects for the modern web — sparkle cursor, dotted borders, neon glow, blinking text, marquee signs, 88x31 badges and WordArt. Vanilla and React, zero dependencies",
   "type": "module",
   "license": "WTFPL",
   "author": "Ana Luiza Portello Bastos <anabastos>",

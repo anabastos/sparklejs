@@ -3,7 +3,7 @@ import { createSparkleCursor } from './core.js';
 import { resolveOptions, DEFAULTS } from './options.js';
 
 beforeAll(() => {
-  // jsdom não tem PointerEvent
+  // jsdom has no PointerEvent
   if (typeof window.PointerEvent === 'undefined') {
     class FakePointerEvent extends MouseEvent {
       constructor(type: string, init: PointerEventInit = {}) {
@@ -20,20 +20,20 @@ afterEach(() => {
 });
 
 describe('resolveOptions', () => {
-  it('usa os defaults quando não recebe nada', () => {
+  it('uses the defaults when it gets nothing', () => {
     const opts = resolveOptions();
     expect(opts.density).toBe(DEFAULTS.density);
     expect(opts.colors).toEqual(DEFAULTS.colors);
     expect(opts.gravity).toBe(DEFAULTS.gravity);
   });
 
-  it('ordena pares [min, max] mesmo quando vêm invertidos', () => {
+  it('sorts [min, max] pairs even when they come inverted', () => {
     const opts = resolveOptions({ size: [9, 3], lifetime: [1200, 200] });
     expect(opts.size).toEqual([3, 9]);
     expect(opts.lifetime).toEqual([200, 1200]);
   });
 
-  it('não deixa density/friction/gravity fora de faixa', () => {
+  it('keeps density/friction/gravity within range', () => {
     const opts = resolveOptions({ density: 99, friction: 4 });
     expect(opts.density).toBe(10);
     expect(opts.friction).toBe(1);
@@ -47,7 +47,7 @@ describe('resolveOptions', () => {
 });
 
 describe('createSparkleCursor', () => {
-  it('monta o canvas e cria partículas no clique', () => {
+  it('mounts the canvas and spawns particles on click', () => {
     const sparkles = createSparkleCursor({ density: 0, burstCount: 6 });
     const canvas = document.querySelector('canvas[data-sparklejs]');
     expect(canvas).toBeTruthy();
@@ -65,12 +65,12 @@ describe('createSparkleCursor', () => {
     for (let i = 0; i < 4; i += 1) {
       document.dispatchEvent(new PointerEvent('pointermove', { clientX: i, clientY: i }));
     }
-    // 4 movimentos * 0.5 = 2 faíscas
+    // 4 movements * 0.5 = 2 sparkles
     expect(sparkles.particleCount).toBe(2);
     sparkles.destroy();
   });
 
-  it('update() reflete nas opções e no z-index do canvas', () => {
+  it('update() is reflected in the options and the canvas z-index', () => {
     const sparkles = createSparkleCursor({ zIndex: 1 });
     sparkles.update({ zIndex: 42, colors: ['#000000'] });
     expect(sparkles.options.zIndex).toBe(42);
@@ -90,7 +90,7 @@ describe('cursor e scrollbar', () => {
     expect(document.head.querySelector('style[data-sparklejs="cursor"]')).toBeNull();
   });
 
-  it('injeta css da scrollbar com as cores da paleta e remove no destroy', () => {
+  it('injects scrollbar css with the palette colors and removes it on destroy', () => {
     const sparkles = createSparkleCursor({
       colors: ['#95ff77', '#ff5c8a'],
       scrollbar: { width: 14 },
@@ -103,7 +103,7 @@ describe('cursor e scrollbar', () => {
     expect(document.head.querySelector('style[data-sparklejs="scrollbar"]')).toBeNull();
   });
 
-  it('update liga e desliga as decorações em tempo real', () => {
+  it('update turns the decorations on and off in real time', () => {
     const sparkles = createSparkleCursor();
     expect(document.head.querySelector('style[data-sparklejs="scrollbar"]')).toBeNull();
     sparkles.update({ scrollbar: true, cursor: true });
@@ -116,8 +116,8 @@ describe('cursor e scrollbar', () => {
   });
 });
 
-describe('novos módulos', () => {
-  it('hit counter incrementa com storage de memória', async () => {
+describe('more modules', () => {
+  it('hit counter increments with memory storage', async () => {
     const { createHitCounter } = await import('./counter.js');
     const el = document.createElement('span');
     document.body.appendChild(el);
@@ -157,7 +157,7 @@ describe('novos módulos', () => {
 });
 
 describe('burstOn', () => {
-  it('solta faísca no clique do elemento e desliga com o retorno', () => {
+  it('sparkles on element click and turns off with the returned function', () => {
     const sparkles = createSparkleCursor({ burstOnClick: false });
     const btn = document.createElement('button');
     document.body.appendChild(btn);
@@ -172,7 +172,7 @@ describe('burstOn', () => {
     sparkles.destroy();
   });
 
-  it('aceita seletor e não duplica com o burst global', () => {
+  it('accepts a selector and does not duplicate the global burst', () => {
     const sparkles = createSparkleCursor({ burstCount: 5 });
     const btn = document.createElement('button');
     btn.id = 'alvo';

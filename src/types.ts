@@ -1,62 +1,62 @@
 export type SparkleShape = 'star' | 'dot' | 'cross' | 'heart' | 'snow';
 
 export interface CursorStyleOptions {
-  /** Formato do cursor (default: 'star'). Também aceita 'heart', 'snow', 'dot', 'cross'. */
+  /** Cursor shape (default: `'star'`). Also accepts `'heart'`, `'snow'`, `'dot'`, `'cross'`. */
   shape?: SparkleShape;
-  /** Tamanho do cursor em px (default: 7). */
+  /** Cursor size in px (default: 7). */
   size?: number;
-  /** Cor principal (default: primeira cor da paleta). */
+  /** Main color (default: first color of the palette). */
   color?: string;
-  /** Halo em volta da estrela (default: true). */
+  /** Halo around the shape (default: true). */
   glow?: boolean;
 }
 
 export interface ScrollbarStyleOptions {
-  /** Cor do "polegar". Default: primeira cor da paleta. */
+  /** Thumb color. Default: first color of the palette. */
   thumb?: string;
-  /** Cor do polegar com hover. Default: segunda cor da paleta. */
+  /** Thumb color on hover. Default: second color of the palette. */
   thumbHover?: string;
-  /** Cor do trilho. Default: transparente. */
+  /** Track color. Default: transparent. */
   track?: string;
-  /** Largura em px (default: 10). */
+  /** Width in px (default: 10). */
   width?: number;
 }
 
 export interface SparkleOptions {
-  /** Elemento que escuta o ponteiro. Default: `document`. */
+  /** Element that listens to the pointer. Default: `document`. */
   target?: HTMLElement | Document | null;
-  /** Cores usadas em ordem aleatória. */
+  /** Colors used in random order. */
   colors?: string[];
-  /** Formatos sorteados a cada partícula. */
+  /** Shapes picked at random for each particle. */
   shapes?: SparkleShape[];
-  /** Partículas por evento de movimento (aceita fração: 0.4 = 4 a cada 10 movimentos). */
+  /** Particles per movement event (fractions allowed: 0.4 = 4 in every 10 movements). */
   density?: number;
-  /** Tamanho em px, [min, max]. */
+  /** Size in px, `[min, max]`. */
   size?: [number, number];
-  /** Tempo de vida em ms, [min, max]. */
+  /** Lifetime in ms, `[min, max]`. */
   lifetime?: [number, number];
-  /** Velocidade inicial em px/s, [min, max] — valor negativo cai. */
+  /** Initial speed in px/s, `[min, max]` — negative values fall. */
   speed?: [number, number];
-  /** Gravidade em px/s². */
+  /** Gravity in px/s². */
   gravity?: number;
-  /** Resistência do ar (0 = sem atrito, 1 = para na hora). */
+  /** Air drag (0 = none, 1 = stops immediately). */
   friction?: number;
-  /** z-index do canvas. */
+  /** Canvas z-index. */
   zIndex?: number;
-  /** Dispara uma explosão de faíscas ao clicar/tocar. */
+  /** Explodes a burst of sparkles on click/tap. */
   burstOnClick?: boolean;
-  /** Quantas faíscas por clique. */
+  /** How many sparkles per click. */
   burstCount?: number;
-  /** Se o usuário pediu menos movimento, só faísca no clique (default: true). */
+  /** If the user asked for less motion, only click bursts (default: true). */
   respectReducedMotion?: boolean;
   /**
-   * Troca o cursor do sistema por uma estrela desenhada no canvas.
-   * `true` usa o padrão; objeto ajusta tamanho/cor/glow.
+   * Swaps the system cursor for a shape drawn on the canvas.
+   * `true` uses the defaults; an object tunes size/color/glow.
    */
   cursor?: boolean | CursorStyleOptions;
-  /** Deixa a barra de rolagem da página com a cara da lib. */
+  /** Gives the page scrollbar the library's look. */
   scrollbar?: boolean | ScrollbarStyleOptions;
-  /** Chamado quando uma partícula nasce (útil pra debug). */
+  /** Called when a particle is born (useful for debugging). */
   onSpawn?: (particle: Readonly<Sparkle>) => void;
 }
 
@@ -75,35 +75,35 @@ export type Sparkle = {
 };
 
 export interface BurstOnOptions {
-  /** Quantas faíscas por clique (default: `burstCount`). */
+  /** How many sparkles per click (default: `burstCount`). */
   count?: number;
-  /** Usa o centro do elemento quando o evento não traz coordenadas (teclado). */
+  /** Uses the element center when the event carries no coordinates (keyboard). */
   useCenter?: boolean;
 }
 
 export interface SparkleController {
-  /** Liga a escuta de eventos e o loop de animação. */
+  /** Starts listening and running the animation loop. */
   start(): void;
-  /** Desliga (mantém o canvas montado). */
+  /** Stops listening and drawing (keeps the canvas mounted). */
   stop(): void;
-  /** Remove canvas, listeners e para o loop. */
+  /** Removes canvas, listeners and stops the loop. */
   destroy(): void;
-  /** Troca opções em tempo real (mescla com as atuais). */
+  /** Swaps options in real time (merged with the current ones). */
   update(next: Partial<SparkleOptions>): void;
-  /** Solta faíscas em (x, y) — default: último ponteiro conhecido. */
+  /** Bursts sparkles at (x, y) — defaults to the last known pointer position. */
   burst(x?: number, y?: number, count?: number): void;
   /**
-   * Faz qualquer elemento (ou seletor) soltar faísca no clique — independente
-   * do cursor. Devolve a função pra desligar.
+   * Makes any element (or selector) sparkle on click — independent from the
+   * cursor. Returns the function that turns it off.
    */
   burstOn(
     target: string | Element | Element[] | NodeListOf<Element> | HTMLCollection,
     options?: BurstOnOptions,
   ): () => void;
-  /** O canvas montado (null em SSR). */
+  /** The mounted canvas (null in SSR). */
   readonly canvas: HTMLCanvasElement | null;
-  /** Quantas partículas estão vivas agora (útil em teste). */
+  /** How many particles are alive right now (useful in tests). */
   readonly particleCount: number;
-  /** Opções em uso (cópia). */
+  /** Options in use (a copy). */
   readonly options: Readonly<Required<Omit<SparkleOptions, 'target' | 'onSpawn'>>>;
 }

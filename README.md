@@ -3,10 +3,11 @@
 </p>
 
 <p align="center">
-  <b>O rastro de faíscas dos sites de 1999 — feito direito, em canvas.</b><br />
-  <a href="https://anabastos.github.io/sparklejs/">documentação e playground</a> ·
+  <b>The sparkle trail of 1999 websites — done right, on canvas.</b><br />
+  <a href="https://anabastos.github.io/sparklejs/">docs &amp; playground</a> ·
   <a href="https://www.npmjs.com/package/sparklejs">npm</a> ·
-  <a href="https://github.com/anabastos/sparklejs/issues">issues</a>
+  <a href="https://github.com/anabastos/sparklejs/issues">issues</a> ·
+  <a href="./CONTRIBUTING.md">contributing</a>
 </p>
 
 ```bash
@@ -21,7 +22,7 @@ const sparkles = createSparkleCursor({
   density: 1.2,
 });
 
-// quando quiser: sparkles.destroy()
+// when you are done: sparkles.destroy()
 ```
 
 ```tsx
@@ -31,168 +32,242 @@ import { SparkleCursor } from 'sparklejs/react';
 export const App = () => <SparkleCursor density={1.4} gravity={90} />;
 ```
 
-## Por que não é mais um trecho de jQuery de 2005
+**Zero runtime dependencies · ~13.8 kb gzipped · vanilla + React · mobile friendly · SSR safe · WTFPL.**
 
-O clássico (o "Tinkerbell magic sparkle" do mf2fm) cria **120 divs** e move cada uma no `setInterval`.
-Funciona, mas: 120 nós no DOM, sem física, sem respeito a `prefers-reduced-motion` e matando a bateria
-do celular.
+---
 
-Aqui é um **canvas único**, partículas com velocidade/gravidade/atrito de verdade e tudo limpo no
-`destroy()`:
+## What's in the box
 
-- **um canvas** em `position: fixed`, `pointer-events: none`, `devicePixelRatio` limitado a 2.5;
-- **loop que dorme**: para o `requestAnimationFrame` quando não há partícula viva e pausa com a aba
-  escondida;
-- **`prefers-reduced-motion`**: com *reduce*, nada segue o mouse — só o clique solta faísca (dá pra
-  desligar com `respectReducedMotion: false`);
-- **sem canvas** (SSR, jsdom antigo) o controller vira inerte em vez de explodir o import;
-- **teto de 400 partículas** pra `density: 10` não travar a página;
-- **zero dependências**, ~4,5 kb minificado.
+| | what it gives you |
+|---|---|
+| **`createSparkleCursor()`** | canvas particle trail, click explosion, custom cursor, themed scrollbar, `burstOn()` for any element |
+| **`createSparkleAmbient()`** | sparkles floating on their own — hearts, snow, stars, confetti |
+| **`createRetro()`** | dotted/dashed/double borders, glow presets, blinking and other animations, glowing hover states — on any element |
+| **`createSign()`** | the marquee: scrolling text, a word carousel or a word spinning on its axis |
+| **`createBadge()`** | classic 88×31 buttons and the eternal **under construction** sign, generated as inline SVG |
+| **`createWordArt()`** | sparkly SVG lettering: gradients, glow, fire, ice, glitter, neon, arc, wave, pixel |
+| **`createHitCounter()`** | visitor counter, `localStorage` by default, your API when you plug one in |
+| **`createSpotifyPlaylist()`** | floating Spotify embed (no API key, no SDK) |
 
-## API
+Everything is disposable: every factory returns something with `destroy()` (or an "off" function) that removes classes, CSS variables, listeners and injected markup — nothing leaks.
 
-### `createSparkleCursor(options?)`
+---
 
-Devolve um controller com `burst(x?, y?, count?)`, `update(opções)`, `start()`, `stop()`,
-`destroy()`, `particleCount` e `canvas`.
+## Sparkle cursor
 
-| opção | default | o que faz |
-|---|---|---|
-| `target` | `document` | elemento que escuta o ponteiro |
-| `colors` | 5 cores | paleta sorteada por partícula |
-| `shapes` | `star, dot, cross` | formatos sorteados |
-| `density` | `1` | faíscas por movimento (aceita fração: `0.4`) |
-| `size` | `[2, 5]` | tamanho em px, `[min, max]` |
-| `lifetime` | `[500, 1100]` | vida em ms |
-| `speed` | `[12, 55]` | velocidade inicial px/s |
-| `gravity` | `90` | aceleração pra baixo (negativo sobe) |
-| `friction` | `0.86` | atrito, 0–1 |
-| `burstOnClick` | `true` | explosão no clique/tap |
-| `burstCount` | `14` | faíscas por clique |
-| `zIndex` | `2147483000` | empilhamento do canvas |
-| `respectReducedMotion` | `true` | respeita o *reduce motion* do sistema |
-| `cursor` | `false` | troca o cursor do sistema por uma estrela: `true` ou `{ size, color, glow }` |
-| `scrollbar` | `false` | pinta a barra de rolagem: `true` ou `{ thumb, thumbHover, track, width }` |
-| `onSpawn` | — | callback por partícula (debug) |
+```ts
+import { createSparkleCursor } from 'sparklejs';
 
-### React
-
-```tsx
-import { SparkleCursor, useSparkleCursor } from 'sparklejs/react';
-
-// componente: monta e desmonta com o ciclo de vida
-<SparkleCursor colors={['#95ff77']} density={1.2} />
-
-// hook: devolve o controller pra você soltar faísca onde quiser
-const sparkles = useSparkleCursor({ burstOnClick: false });
-<button onClick={(e) => sparkles.current?.burst(e.clientX, e.clientY)}>plim</button>
+const sparkles = createSparkleCursor({
+  colors: ['#ff5c8a', '#95ff77'],
+  shapes: ['star', 'dot', 'cross'],
+  density: 1.2,          // 0.4 = a sparkle every 10th movement
+  gravity: 90,           // negative rises
+  cursor: { shape: 'heart', size: 9, glow: true },
+  scrollbar: { width: 12, thumb: '#ff5c8a' },
+});
 ```
 
-`SparkleCursor` é um componente que **não renderiza nada** (`return null`) — pode ficar em qualquer
-lugar da árvore.
+| option | default | what it does |
+|---|---|---|
+| `target` | `document` | element that listens to the pointer |
+| `colors` | 5 colors | palette, picked per particle |
+| `shapes` | `star, dot, cross` | `star`, `heart`, `snow`, `dot`, `cross` |
+| `density` | `1` | particles per pointer movement (fractions allowed) |
+| `size` | `[2, 5]` | size in px, `[min, max]` |
+| `lifetime` | `[500, 1100]` | life in ms |
+| `speed` | `[12, 55]` | initial speed in px/s |
+| `gravity` | `90` | acceleration in px/s² |
+| `friction` | `0.86` | drag, 0–1 |
+| `burstOnClick` | `true` | explode on click/tap |
+| `burstCount` | `14` | particles per click |
+| `zIndex` | `2147483000` | canvas stacking |
+| `respectReducedMotion` | `true` | with reduced motion, only clicks sparkle |
+| `cursor` | `false` | `true` or `{ shape, size, color, glow }` |
+| `scrollbar` | `false` | `true` or `{ thumb, thumbHover, track, width }` |
+| `onSpawn` | — | callback per particle (debug) |
 
-## Burst em qualquer elemento
+Controller: `burst(x?, y?, count?)`, `update(options)`, `start()`, `stop()`, `destroy()`, `burstOn(target, { count })`, `particleCount`, `canvas`.
 
-O `burstOn()` separa o efeito do cursor: qualquer elemento (ou seletor) solta faísca no clique.
+### Sparkle on any button
+
+`burstOn()` decouples the effect from the cursor: any element (or selector) sparkles when clicked.
 
 ```ts
 const sparkles = createSparkleCursor();
 
-sparkles.burstOn(document.querySelector('#salvar'), { count: 20 }); // um botão
-const off = sparkles.burstOn('button, a', { count: 12 });            // todos
-off(); // desliga
+sparkles.burstOn(document.querySelector('#save'), { count: 20 }); // one button
+const off = sparkles.burstOn('button, a', { count: 12 });          // every button and link
+off();                                                            // turn it off
 ```
 
-- funciona com `Element`, array, `NodeList`, `HTMLCollection` ou seletor CSS;
-- coordenadas vêm do clique; com teclado (sem coordenadas) usa o centro do elemento (`useCenter`);
-- `stopPropagation` + marcação interna evitam faísca duplicada quando o `burstOnClick` global está ligado.
+Accepts `Element`, array, `NodeList`, `HTMLCollection` or a CSS selector. Keyboard activation (no coordinates) uses the element center; clicks are marked so the global `burstOnClick` does not fire twice.
 
-## Cursores fofos
+---
 
-O ponteiro pode virar estrela, coração, floco de neve, bolinha ou cruz:
+## Retro styling (borders, glow, blinking)
+
+The part of the 90s that was not the cursor: `createRetro()` styles **any** element.
 
 ```ts
-createSparkleCursor({
-  cursor: { shape: 'heart', size: 9, color: '#ff5c8a', glow: true },
+import { createRetro } from 'sparklejs';
+
+const retro = createRetro();
+
+retro.apply(document.querySelector('.card'), {
+  border: { style: 'dotted', width: 6, color: '#ff5c8a', radius: 12 },
+  glow: { preset: 'neon', color: '#95ff77', blur: 18 },
+  animation: 'blink',
+  hover: { glow: true, lift: 4, border: '#ffe96b' },
 });
+
+// retro.applyAll('.card')       styles a whole selector
+// retro.update({ ... })         repaints everything with new defaults
+// retro.destroy()               removes classes, variables and the stylesheet
 ```
 
-| shape | vira |
-|---|---|
-| `star` | ✦ estrela de 4 pontas girando (default) |
-| `heart` | ♥ coração |
-| `snow` | ❄ floco de neve de 6 pontas |
-| `dot` | ● bolinha |
-| `cross` | ✚ cruz |
+| option | accepts | notes |
+|---|---|---|
+| `border` | `true`, `'dotted'`, `{ style, width, color, color2, radius }` | `solid`, `dotted`, `dashed`, `double`, `groove`, `ridge`, `inset`, `outset`, `none` |
+| `glow` | `true`, `'soft'`, `'neon'`, `'hard'`, `'rainbow'`, `{ preset, color, blur, text }` | use `text: true` to glow the text instead of the box |
+| `animation` | `true`, `'blink'`, `'flicker'`, `'pulse'`, `'rainbow'`, `'shake'`, `'bounce'`, `'float'`, `'spin'`, `{ name, duration, delay }` | `blink` is a faithful 1060 ms steps(2) |
+| `hover` | `{ glow, border, lift, scale, rainbow, jiggle }` | hover-only classes, no stuck state on touch |
 
-O ponteiro do sistema some (`.sparklejs-cursor`) e o `destroy()` devolve tudo ao normal.
+Under the hood it is one shared stylesheet plus CSS custom properties (`--sjs-bc`, `--sjs-gblur`, …), so `update()` is cheap and `destroy()` leaves absolutely nothing behind.
 
-## Animações (faíscas sozinhas)
+---
 
-`createSparkleAmbient()` solta partículas que sobem devagar e renascem embaixo — os "objetos se movendo"
-dos sites antigos, agora com coração e neve:
+## Signs (the marquee, without the `<marquee>`)
 
 ```ts
-createSparkleAmbient({ shapes: ['heart'], colors: ['#ff5c8a', '#ff8fb0'], count: 26 });
+import { createSign } from 'sparklejs';
+
+const sign = createSign({
+  text: ['✦ welcome to my site ✦', 'best viewed at 800×600'],
+  mode: 'swap',        // 'scroll' | 'swap' | 'spin'
+  colors: ['#ffe96b', '#ff5c8a', '#95ff77'],
+  border: { style: 'double', width: 3, color: '#ff5c8a' },
+  glow: { preset: 'soft', color: '#ff5c8a' },
+});
+
+document.body.append(sign.element!);
 ```
 
-Presets que a doc mostra: **corações caindo**, **neve**, **estrelas subindo** e **confete**.
-Respeita `prefers-reduced-motion` (não anima pra quem pediu menos movimento).
+| option | default | what it does |
+|---|---|---|
+| `text` | — | one line or a list of words |
+| `mode` | `'scroll'` | `scroll` (marquee), `swap` (word carousel), `spin` (3D rotation) |
+| `speed` | `90` | px/s when scrolling, ms per word when swapping |
+| `colors` | 5 colors | one color per word |
+| `border` / `glow` | — | same objects used by `createRetro()` |
+| `pauseOnHover` | `true` | the marquee stops while the pointer is over it |
+| `respectReducedMotion` | `true` | people who asked for less motion get still text |
 
-## Contador de visitas
+Methods: `start()`, `stop()`, `setText(text)`, `destroy()`. The duplicated scroll copy is `aria-hidden`, and the wrapper carries an `aria-label` with the full text.
+
+---
+
+## Badges and "under construction"
 
 ```ts
-createHitCounter({ el: document.getElementById('hits'), key: 'meu-site' });
-// rodapé: "você é o visitante número 001337"
+import { createBadge, createUnderConstruction } from 'sparklejs';
+
+createBadge({ kind: 'best-viewed' });
+createBadge({ kind: 'new', image: 'new.gif', href: 'https://my.site' });
+createUnderConstruction({ animation: 'blink' });
 ```
 
-`localStorage` por padrão; passe `storage: { get, set }` pra falar com a sua API (o padrão "de
-mentirinha" continua funcionando). `storage: 'none'` guarda só em memória.
+Kinds: `under-construction`, `best-viewed`, `y2k`, `notepad`, `webring`, `new`, `email`, `guestbook`, `netscape`.
 
-## Playlist do Spotify
+The graphics are **inline SVG data URIs** — no network request, no dead GeoCities URL, no 404 GIF — and the colors are customizable. Pass `image` when you have the original GIF.
+
+---
+
+## WordArt (sparkly SVG letters)
 
 ```ts
+import { createWordArt } from 'sparklejs';
+
+const art = createWordArt({ text: 'FOGO', effect: 'fire', glow: 18 });
+document.body.append(art.element!);
+
+art.download('fogo.svg');       // save the .svg
+art.toDataUri();                 // <img src="data:image/svg+xml,...">
+art.update({ text: 'FOGO!' });   // re-render
+```
+
+You write the word normally — `text: 'FOGO'` — and pick the decorations:
+
+| option | default | what it does |
+|---|---|---|
+| `text` | — | the word, as plain text |
+| `font` | Comic Sans stack | any CSS font family (`WORDART_FONTS` has a list) |
+| `size` | `56` | font size and the viewBox scale |
+| `fill` | `'candy'` | `candy`, `rainbow`, `fire`, `ice`, `chrome`, `gold`, `neon`, `solid` |
+| `effect` | `'none'` | `fire`, `ice`, `glitter`, `neon`, `arc`, `wave`, `pixel`, `shadow`, `outline`, `emboss` |
+| `glow` | `10` | 0–40, with `glowColor` |
+| `sparkles` | `6` | 0–24 stars around the letters |
+| `animation` | `'twinkle'` | `twinkle`, `flicker`, `bob`, `hue`, `none` |
+| `background` | `transparent` | optional rect behind the text |
+
+`wordArtSvg(options)` returns the markup without touching the DOM — safe to call on the server or inside a build script.
+
+---
+
+## Counter, playlist
+
+```ts
+createHitCounter({ el: document.getElementById('hits'), key: 'my-site' });
+// footer: "you are visitor 001337" — localStorage by default
+
 createSpotifyPlaylist({ url: 'https://open.spotify.com/playlist/…', position: 'bottom-left' });
+// official embed, no API key, with a toggle bar and destroy()
 ```
 
-Embed oficial (sem API key, sem SDK), com barrinha pra abrir/fechar e `destroy()`.
+`createHitCounter` accepts `storage: { get, set }` to talk to your own API, `storage: 'none'` for memory only, and `format` for the digits.
 
-## Extras de 1999 (mas sem jQuery)
+---
 
-```ts
-createSparkleCursor({
-  cursor: { size: 8, glow: true },        // cursor vira estrela (nativo some)
-  scrollbar: { width: 12, track: '#1a1017' }, // barra de rolagem combinando
-});
-```
+## Desktop, mobile and old browsers
 
-- **cursor**: esconde o ponteiro do sistema via classe (`.sparklejs-cursor`) e desenha a estrela no mesmo
-  canvas; `destroy()` devolve o cursor normal;
-- **scrollbar**: injeta um `<style>` com `::-webkit-scrollbar` + `scrollbar-color` pro Firefox, usando as
-  cores da paleta; sai junto no `destroy()` — nenhum CSS fica vazando.
+- **Chrome, Edge, Firefox, Safari** — last two versions, desktop and mobile. No polyfills, no build flags.
+- **Phones and tablets** — pointer events cover touch, so taps sparkle and `burstOn()` works. The custom cursor is skipped (there is no pointer to hide), sizes use `px`/`clamp()`, and nothing overflows sideways.
+- **Old browsers** — when `PointerEvent` is missing the lib falls back to `mousemove`/`touchmove`. If canvas or CSS animations are missing the effects simply do not run: nothing throws, content stays readable.
+- **`prefers-reduced-motion`** — trails, ambient particles and animations stop; clicking still sparkles. WordArt and signs render still.
+- **No JavaScript** — badges, signs and WordArt are plain markup and keep showing.
+- **SSR** — every factory returns an inert object (`element: null`) instead of touching `document`.
 
-## Presets que a doc mostra
+---
 
-- **geocities** — estrelas verdes/amarelas caindo devagar
-- **rave** — rosa/verde/azul subindo (gravidade negativa)
-- **neve** — bolinhas brancas caindo rápido
-- **fogo** — amarelo/laranja subindo
+## Why it is not another 2005 jQuery snippet
 
-## Desenvolvimento
+The classic ("Tinkerbell magic sparkle" by mf2fm) creates **120 divs** and moves each one on a `setInterval`. It works, but: 120 DOM nodes, no physics, no respect for `prefers-reduced-motion`, and it drains phone batteries.
+
+Here: **one canvas**, particles with real velocity/gravity/friction, a loop that sleeps, a 400-particle ceiling, `devicePixelRatio` capped at 2.5 — and full cleanup on `destroy()`.
+
+---
+
+## Development
 
 ```bash
 npm install
-npm run test        # vitest + jsdom (7 testes: opções, spawn, density, update, destroy)
-npm run typecheck   # tsc --noEmit
-npm run build       # tsup → dist/ (esm + cjs + d.ts)
-npm run docs        # serve a doc (precisa de servidor estático na raiz)
+npm test         # vitest + jsdom
+npm run typecheck
+npm run build    # tsup → dist/ (esm + cjs + d.ts)
+npm run docs     # serves the docs page from the repo root
 ```
 
-O `index.html` da raiz é a documentação publicada no GitHub Pages e importa
-`vendor/sparklejs.js` — que é o bundle do `src/`
-(`npx esbuild src/index.ts --bundle --format=esm --minify --outfile=vendor/sparklejs.js`).
-Lembre de regerar depois de mexer no código.
+The docs page (`index.html`, published on GitHub Pages) imports the vendored bundle
+`vendor/sparklejs.js`; regenerate it after touching `src/`:
 
-## Licença
+```bash
+npx esbuild src/index.ts --bundle --format=esm --minify --outfile=vendor/sparklejs.js
+```
 
-WTFPL — faz o que quiser, como a internet dos anos 90.
+More details in [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+---
+
+## License
+
+WTFPL — do whatever you want, like the internet in the 90s.

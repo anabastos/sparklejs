@@ -28,7 +28,7 @@ function pair(value: [number, number] | undefined, fallback: [number, number]): 
   return [Math.min(a, b), Math.max(a, b)];
 }
 
-/** Mescla opções do usuário com os defaults, saneando o que dá pra sanear. */
+/** Merges user options with the defaults, sanitizing what can be sanitized. */
 export function resolveOptions(options: SparkleOptions = {}): ResolvedOptions {
   const colors = options.colors?.filter(Boolean);
   const shapes = options.shapes?.filter(Boolean);

@@ -17,6 +17,10 @@ export const DEFAULTS: ResolvedOptions = {
   zIndex: 2147483000,
   burstOnClick: true,
   burstCount: 14,
+  burstSpread: 360,
+  burstDuration: 1100,
+  burstRing: true,
+  burstShockwave: true,
   respectReducedMotion: true,
   cursor: false,
   scrollbar: false,
@@ -26,6 +30,12 @@ function pair(value: [number, number] | undefined, fallback: [number, number]): 
   if (!value) return fallback;
   const [a, b] = value;
   return [Math.min(a, b), Math.max(a, b)];
+}
+
+function spread(value: number | 'page' | undefined, fallback: number | 'page'): number | 'page' {
+  if (value === 'page') return 'page';
+  if (typeof value !== 'number' || Number.isNaN(value)) return fallback;
+  return Math.max(0, value);
 }
 
 /** Merges user options with the defaults, sanitizing what can be sanitized. */
@@ -44,6 +54,10 @@ export function resolveOptions(options: SparkleOptions = {}): ResolvedOptions {
     zIndex: options.zIndex ?? DEFAULTS.zIndex,
     burstOnClick: options.burstOnClick ?? DEFAULTS.burstOnClick,
     burstCount: Math.max(0, Math.round(options.burstCount ?? DEFAULTS.burstCount)),
+    burstSpread: spread(options.burstSpread, DEFAULTS.burstSpread),
+    burstDuration: Math.max(120, options.burstDuration ?? DEFAULTS.burstDuration),
+    burstRing: options.burstRing ?? DEFAULTS.burstRing,
+    burstShockwave: options.burstShockwave ?? DEFAULTS.burstShockwave,
     respectReducedMotion: options.respectReducedMotion ?? DEFAULTS.respectReducedMotion,
     cursor: options.cursor ?? DEFAULTS.cursor,
     scrollbar: options.scrollbar ?? DEFAULTS.scrollbar,

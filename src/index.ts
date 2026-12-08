@@ -6,8 +6,9 @@ export { createRetro, retroStyle, hexToRgba } from './retro.js';
 export { createSign } from './sign.js';
 export { createBadge, createUnderConstruction } from './badges.js';
 export { createWordArt, wordArtSvg, WORDART_FONTS } from './wordart.js';
+export { drawSparkleShape } from './shapes.js';
 export { DEFAULTS, DEFAULT_COLORS, DEFAULT_SHAPES, resolveOptions, clamp } from './options.js';
-export type { AmbientOptions, SparkleAmbient } from './ambient.js';
+export type { AmbientMode, AmbientOptions, SparkleAmbient } from './ambient.js';
 export type { CounterStorage, HitCounter, HitCounterOptions } from './counter.js';
 export type { PlaylistPosition, SpotifyPlaylist, SpotifyPlaylistOptions } from './playlist.js';
 export type {
@@ -29,6 +30,12 @@ export type {
   SparkleOptions,
   SparkleShape,
   SparkleController,
+  BurstOptions,
+  BurstOnOptions,
   CursorStyleOptions,
+  CursorGlowOptions,
+  CursorGlowMode,
+  CursorTrailOptions,
+  CursorTrailMode,
   ScrollbarStyleOptions,
 } from './types.js';

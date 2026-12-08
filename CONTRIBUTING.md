@@ -44,7 +44,8 @@ src/
   index.ts        public exports (values + types)
   types.ts        shared types for the cursor API
   options.ts      defaults and option sanitizing
-  core.ts         createSparkleCursor: canvas, particles, burstOn
+  shapes.ts       canvas drawing for every sparkle shape (shared)
+  core.ts         createSparkleCursor: canvas, particles, cursor, trail, burst
   ambient.ts      createSparkleAmbient: floating particles
   retro.ts        createRetro: borders, glow, animations, hover
   sign.ts         createSign: marquee / word carousel / spin

@@ -7,5 +7,7 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   treeshake: true,
+  // one self-contained file per entry: the docs vendor `dist/index.js` directly
+  splitting: false,
   external: ['react'],
 });

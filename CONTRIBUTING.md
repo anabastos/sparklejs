@@ -105,6 +105,8 @@ npx esbuild src/index.ts --bundle --format=esm --minify --outfile=vendor/sparkle
 
 If you change anything in `src/`, regenerate the bundle before opening the PR — otherwise the published page keeps running the old code and it looks like your fix did nothing.
 
+Also bump the cache-busting query on the import in `index.html` (`./vendor/sparklejs.js?v=1.1.0`) whenever the bundle changes. GitHub Pages serves assets with a 10 minute `max-age`, and the markup is not cached for the same time: without the query, visitors can get the new HTML paired with the old bundle, and the page breaks until the cache expires.
+
 When you add a public feature, the PR should also add:
 
 - a section (or a playground control) in `index.html`, with a copy-paste code snippet;

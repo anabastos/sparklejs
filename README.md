@@ -10,6 +10,8 @@
   <a href="./CONTRIBUTING.md">contributing</a>
 </p>
 
+We're inspired by the "anti-design brutalism" to make this lib and we think that the nostalgia can have positive impact on the creativity and open a little bit the concept of what is good or bad design.
+
 ```bash
 npm i sparklejs
 ```
@@ -404,4 +406,4 @@ More details in [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
-WTFPL — do whatever you want, like the internet in the 90s.
+Sparkle.js is available under the [WTFPL](http://www.wtfpl.net/) license which is how the internet was like in the 90s unless you put a watermark.
